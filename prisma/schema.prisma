@@ -31,6 +31,7 @@ model Worker {
   clerkUserId  String?
   // Optional: workers can sign up with a phone number only.
   email        String?
+  title        String? // ordination title: Pastor, Assistant Pastor, Deacon, Deaconess, Brother, Sister
   name         String?
   username     String?
   image        String?
@@ -100,7 +101,30 @@ model HouseFellowship {
   teacher_phone String?
   host          String
   host_phone    String?
+  // Map position for the public "find a fellowship" search. Found from the address with
+  // OpenStreetMap (dashboard: "Find map positions") or given in the uploaded sheet.
+  // `locatedFor` is the address the position belongs to: a changed address is looked up again.
+  lat           Float?
+  lng           Float?
+  locatedFor    String?
   createdAt     DateTime @default(now())
+}
+
+// "Request to join" from the public house fellowship finder. Keeps the fellowship's name too,
+// so the request still makes sense if the list is replaced by an upload.
+model FellowshipJoinRequest {
+  id             String    @id @default(auto()) @map("_id") @db.ObjectId
+  fellowshipId   String?   @db.ObjectId
+  fellowshipName String
+  community      String
+  fullname       String
+  phone          String
+  email          String?
+  createdAt      DateTime  @default(now())
+  handledAt      DateTime? // set when a team member marks it handled
+  handledBy      String?
+
+  @@index([createdAt])
 }
 
 model PrayerRequest {
@@ -243,7 +267,31 @@ model ChildAttendance {
   date     String // "YYYY-MM-DD", Lagos
   markedBy String?
   markedAt DateTime @default(now())
+  // Set when the child is collected. Optional fields: no db push needed on MongoDB.
+  checkedOutAt DateTime?
+  checkedOutBy String?
 
   @@unique([childId, date])
   @@index([date])
+}
+
+// Church contact details and bank accounts, edited on the dashboard's "Church details" tab by
+// admins. One row (key = "default"). Until it exists the site uses the values in src/lib/site.ts.
+type BankAccount {
+  fund          String // titheAndOffering | building | welfare | mission | youth (src/lib/church-details-data.ts)
+  label         String // e.g. "Naira Account", "Dom. Account USD"
+  bank          String
+  accountName   String
+  accountNumber String // kept as text so leading zeros survive
+}
+
+model ChurchDetails {
+  id           String        @id @default(auto()) @map("_id") @db.ObjectId
+  key          String        @unique @default("default")
+  address      String
+  phones       String[]
+  email        String
+  bankAccounts BankAccount[]
+  updatedBy    String?
+  updatedAt    DateTime      @updatedAt
 }

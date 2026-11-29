@@ -1,11 +1,14 @@
+"use client";
+
 import { Mail, MapPin, Phone } from "lucide-react";
-import { site } from "@/lib/site";
+import { useChurchDetails } from "../church-details/ChurchDetailsProvider";
 import { cn } from "@/lib/utils";
 
 const ContactInfo = ({ invert = false, className }: { invert?: boolean; className?: string }) => {
   const muted = invert ? "text-white/70" : "text-stone";
   const icon = cn("mt-0.5 size-5 shrink-0", invert ? "text-gold" : "text-royal");
   const link = invert ? "hover:text-white" : "hover:text-ink";
+  const site = useChurchDetails();
   return (
     <ul className={cn("space-y-4 text-[0.95rem] leading-relaxed", muted, className)}>
       <li className="flex gap-3">

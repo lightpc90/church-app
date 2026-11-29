@@ -99,6 +99,16 @@ export default function PrivacyPage() {
             </tr>
             <tr>
               <td>
+                <strong>House fellowship “Request to join”</strong>
+              </td>
+              <td>Name, phone, email (optional) and the fellowship you chose</td>
+              <td>
+                To connect you with that house fellowship. The address you type to search is used only to find it on
+                the map and isn&apos;t saved.
+              </td>
+            </tr>
+            <tr>
+              <td>
                 <strong>Children Ministry sign-up</strong>
               </td>
               <td>
@@ -198,8 +208,9 @@ export default function PrivacyPage() {
           include it.
         </li>
         <li>
-          House fellowship hosts&apos; names, phone numbers and addresses aren&apos;t published on the website;
-          the church shares a center&apos;s details only with people who ask to join it.
+          The house fellowship search shows each fellowship&apos;s name, community and the teacher&apos;s and
+          host&apos;s phone numbers, shared with their agreement. Street addresses aren&apos;t published; the
+          church shares them with people who ask to join.
         </li>
         <li>
           We don&apos;t publish your prayer request, testimony or details on the website, and we won&apos;t share
@@ -229,6 +240,11 @@ export default function PrivacyPage() {
         <li>
           <strong>Google (YouTube and Google Maps)</strong>: sermon videos and our location map, which load only if
           you allow them (see <a href="#cookies">Cookies</a>).
+        </li>
+        <li>
+          <strong>OpenStreetMap (Nominatim)</strong>: when you search for a house fellowship, the address you type
+          is sent by our server to OpenStreetMap to find it on the map. It isn&apos;t sent with your name and we
+          don&apos;t save it. &ldquo;Use my current location&rdquo; doesn&apos;t send anything to OpenStreetMap.
         </li>
         <li>
           <strong>Instagram</strong>: our latest posts are fetched by our server and shown here. Your browser

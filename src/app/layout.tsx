@@ -5,6 +5,8 @@ import "./globals.css";
 import ConditionalLayout from "@/components/Layout";
 import ServiceWorker from "@/components/pwa/ServiceWorker";
 import { site } from "@/lib/site";
+import { getChurchDetails } from "@/lib/church-details";
+import { ChurchDetailsProvider } from "@/components/church-details/ChurchDetailsProvider";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const fraunces = Fraunces({
@@ -46,7 +48,8 @@ export const viewport: Viewport = {
   themeColor: "#0f1633",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const details = await getChurchDetails();
   return (
     <ClerkProvider
       appearance={{
@@ -65,7 +68,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           >
             Skip to content
           </a>
-          <ConditionalLayout>{children}</ConditionalLayout>
+          <ChurchDetailsProvider value={details}>
+            <ConditionalLayout>{children}</ConditionalLayout>
+          </ChurchDetailsProvider>
           <ServiceWorker />
         </body>
       </html>

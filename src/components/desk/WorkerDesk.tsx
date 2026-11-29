@@ -5,6 +5,8 @@ import { Check, CloudOff, Loader2, RefreshCw, Search, Undo2, UserPlus, WifiOff }
 import { Dialog } from "../admin/table/cells";
 import WorkerQuickForm from "./WorkerQuickForm";
 import { useOfflineQueue } from "./useOfflineQueue";
+import { useNow } from "./useNow";
+import { attendanceWindow, windowNote as noteFor } from "@/lib/attendance-rules";
 import { cn } from "@/lib/utils";
 
 type DeskWorker = { id: string; name: string | null; phone: string | null; dept: string };
@@ -16,16 +18,12 @@ const URL = "/api/desk/workers/attendance";
 export default function WorkerDesk({
   dateKey,
   dateLabel,
-  windowOpen,
-  windowNote,
   workers: initialWorkers,
   marks: initialMarks,
   defaultDept,
 }: {
   dateKey: string;
   dateLabel: string;
-  windowOpen: boolean;
-  windowNote: string;
   workers: DeskWorker[];
   marks: { workerId: string; markedAt: string; method: string | null }[];
   defaultDept: string | null;
@@ -39,6 +37,12 @@ export default function WorkerDesk({
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
   const [registering, setRegistering] = useState(false);
+  // Same rule as the server (Sundays 6:30–8:00 AM, Lagos), re-checked as the clock moves.
+  // No location check here: the desk laptop is in church.
+  const live = attendanceWindow(useNow());
+  const stale = live.dateKey !== dateKey;
+  const windowOpen = live.open && !stale;
+  const windowNote = stale ? "A new day has started: reload this page" : noteFor(live);
 
   const { pending, online, send, flush } = useOfflineQueue((results) => {
     setMarks((m) => {

@@ -263,18 +263,9 @@ export async function loadWorkerDesk() {
     prisma.worker.findMany({ where: approvedWorker, select: { id: true, name: true, phone: true, dept: true } }),
     prisma.attendance.findMany({ where: { date: window.dateKey }, select: { workerId: true, markedAt: true, method: true } }),
   ]);
-  const windowNote = window.open
-    ? "Check-in open until 8:00 AM"
-    : window.reason === "too-early"
-      ? "Check-in opens at 6:30 AM"
-      : window.reason === "closed"
-        ? "Check-in closed at 8:00 AM"
-        : "Check-in opens Sunday, 6:30 AM";
   return {
     dateKey: window.dateKey,
     dateLabel: dayLabel(window.dateKey),
-    windowOpen: window.open,
-    windowNote,
     workers: workers.map((w) => ({ ...w, dept: canonicalDept(w.dept) })),
     marks: marks.map((m) => ({ workerId: m.workerId, markedAt: m.markedAt.toISOString(), method: m.method ?? "self" })),
   };
@@ -285,7 +276,7 @@ export async function loadChildrenDesk(requested?: string) {
   const today = lagosParts().dateKey;
   const [children, marks, history] = await Promise.all([
     prisma.child.findMany({ select: { id: true, fullname: true, gender: true, dob: true, guardian_fullname: true, guardian_phone: true } }),
-    prisma.childAttendance.findMany({ where: { date: today }, select: { childId: true, markedAt: true } }),
+    prisma.childAttendance.findMany({ where: { date: today }, select: { childId: true, markedAt: true, checkedOutAt: true } }),
     prisma.childAttendance.groupBy({ by: ["date"], _count: { _all: true }, orderBy: { date: "desc" }, take: 12 }),
   ]);
   const date = requested && requested !== today && /^\d{4}-\d{2}-\d{2}$/.test(requested) ? requested : null;
@@ -300,12 +291,12 @@ export async function loadChildrenDesk(requested?: string) {
     today,
     todayLabel: dayLabel(today),
     children,
-    marks: marks.map((m) => ({ childId: m.childId, markedAt: m.markedAt.toISOString() })),
+    marks: marks.map((m) => ({ childId: m.childId, markedAt: m.markedAt.toISOString(), checkedOutAt: m.checkedOutAt?.toISOString() ?? null })),
     history: history.map((h) => ({ date: h.date, label: dayLabel(h.date), count: h._count._all })),
     past: past && {
       date,
       label: dayLabel(date!),
-      rows: past.map((p) => ({ id: p.id, markedAt: p.markedAt, markedBy: p.markedBy, ...p.child })),
+      rows: past.map((p) => ({ id: p.id, markedAt: p.markedAt, markedBy: p.markedBy, checkedOutAt: p.checkedOutAt, checkedOutBy: p.checkedOutBy, ...p.child })),
     },
   };
 }

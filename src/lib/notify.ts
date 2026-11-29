@@ -181,6 +181,23 @@ function convertMessage(r: Pick<FollowUp, "id" | "name" | "phone" | "address">):
   };
 }
 
+function joinMessage(r: { id: string; fullname: string; phone: string; fellowshipName: string; community: string }): Message {
+  const where = r.community ? `${r.fellowshipName} (${r.community})` : r.fellowshipName;
+  return {
+    eventKey: `fellowship-join/${r.id}`,
+    subject: `${r.fullname} wants to join ${r.fellowshipName} house fellowship`,
+    text: [
+      "🏠 House fellowship join request",
+      `Name: ${r.fullname}`,
+      `Phone: ${r.phone}`,
+      `Fellowship: ${where}`,
+      "",
+      `Open the dashboard: ${site.url}/admin?menu=house-fellowship-centers`,
+    ].join("\n"),
+    vars: { "1": r.fullname, "2": r.phone, "3": `Wants to join ${where} house fellowship` },
+  };
+}
+
 // Test sends get a fresh id each time, so every "Send test" click sends.
 const sample = {
   prayer: () => prayerMessage({ id: `test-${crypto.randomUUID()}`, fullname: "Test Person", phone: "0800 000 0000", prayerRequest: "This is a test alert from the church website. No action needed." }),
@@ -240,3 +257,5 @@ async function dispatch(kind: Kind, message: Message) {
 
 export const notifyPrayerRequest = (record: unknown) => dispatch("prayer", prayerMessage(record as PrayerRequest));
 export const notifyNewConvert = (record: unknown) => dispatch("convert", convertMessage(record as FollowUp));
+/** House fellowship join requests go to the follow-up (new convert) contacts. */
+export const notifyFellowshipJoin = (record: Parameters<typeof joinMessage>[0]) => dispatch("convert", joinMessage(record));

@@ -27,6 +27,7 @@ export default async function Page() {
         isNew={!w}
         account={{ email: me.email, phone: me.phone }}
         initial={{
+          title: w?.title ?? "",
           name: w?.name ?? me.name,
           phone: w?.phone ?? me.phone ?? "",
           dept: w?.dept ? canonicalDept(w.dept) : "",

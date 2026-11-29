@@ -1,3 +1,4 @@
+import { ORDINATION_TITLES } from "./departments";
 import { z } from "zod";
 import { ROLES } from "./roles";
 
@@ -123,8 +124,11 @@ export const memberSchema = z.object({
 export const memberUpdateSchema = memberSchema.omit({ email: true }).partial();
 
 /** Workers' self-registration on /workers. Email comes from the signed-in account, never the form. */
+const ordinationTitle = z.enum(ORDINATION_TITLES, "Choose your ordination title");
+
 export const workerSelfSchema = z
   .object({
+    title: ordinationTitle,
     name: text(120),
     phone,
     dept: text(80),
@@ -154,6 +158,7 @@ export const workerStatusSchema = z.object({ status: z.enum(["approved", "pendin
 /** A worker added by an admin, HOD or the workers' desk (people without email). */
 export const workerAddSchema = z
   .object({
+    title: ordinationTitle,
     name: text(120),
     phone,
     email: optionalEmail,

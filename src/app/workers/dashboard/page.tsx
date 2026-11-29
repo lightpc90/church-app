@@ -45,7 +45,17 @@ export default async function Page() {
   return (
     <WorkersShell>
       <p className="eyebrow">Workers&apos; dashboard</p>
-      <h1 className="mt-4 font-display text-4xl font-medium text-ink">Hello, {(w.name ?? me.name).split(" ")[0] || "there"}</h1>
+      <h1 className="mt-4 font-display text-4xl font-medium text-ink">
+        Hello, {[w.title, (w.name ?? me.name).split(" ")[0]].filter(Boolean).join(" ") || "there"}
+      </h1>
+      {!w.title && (
+        <p className="mt-3 rounded-2xl bg-gold-soft px-4 py-3 text-sm text-ink">
+          Please add your ordination title.{" "}
+          <Link href="/workers/register" className="font-semibold text-royal hover:underline">
+            Edit your profile
+          </Link>
+        </p>
+      )}
 
       <div className="mt-6 rounded-3xl border border-line bg-white p-5 shadow-soft">
         <div className="flex flex-wrap items-center justify-between gap-3">

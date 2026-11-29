@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { Loader2, UserPlus } from "lucide-react";
-import { DEPARTMENTS, OTHER_DEPARTMENT } from "@/lib/departments";
+import { DEPARTMENTS, ORDINATION_TITLES, OTHER_DEPARTMENT } from "@/lib/departments";
 import { fieldClass, labelClass } from "../forms/fields";
 import { FieldError } from "../forms/FormBits";
 import { buttonVariants } from "../site/primitives";
@@ -15,7 +15,7 @@ export type NewWorker = { id: string; name: string | null; phone: string | null;
  * workers' desk. HODs get their own department preselected.
  */
 export default function WorkerQuickForm({ defaultDept, onCreated }: { defaultDept?: string | null; onCreated: (w: NewWorker) => void }) {
-  const [v, setV] = useState({ name: "", phone: "", email: "", dept: defaultDept ?? "", deptOther: "", gender: "", area: "" });
+  const [v, setV] = useState({ title: "", name: "", phone: "", email: "", dept: defaultDept ?? "", deptOther: "", gender: "", area: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string[]>>({});
@@ -34,7 +34,7 @@ export default function WorkerQuickForm({ defaultDept, onCreated }: { defaultDep
         throw new Error(body?.error === "Validation failed" ? "Please check the highlighted fields." : (body?.error ?? "Couldn't register"));
       }
       onCreated(body.data);
-      setV({ name: "", phone: "", email: "", dept: defaultDept ?? "", deptOther: "", gender: "", area: "" });
+      setV({ title: "", name: "", phone: "", email: "", dept: defaultDept ?? "", deptOther: "", gender: "", area: "" });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't register");
     } finally {
@@ -44,7 +44,15 @@ export default function WorkerQuickForm({ defaultDept, onCreated }: { defaultDep
 
   return (
     <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
-      <div className="sm:col-span-2">
+      <div>
+        <label htmlFor="qw-title" className={labelClass}>Ordination title</label>
+        <select id="qw-title" value={v.title} onChange={(e) => set("title", e.target.value)} required className={fieldClass}>
+          <option value="" disabled>Choose…</option>
+          {ORDINATION_TITLES.map((t) => <option key={t}>{t}</option>)}
+        </select>
+        <FieldError messages={errors.title} />
+      </div>
+      <div>
         <label htmlFor="qw-name" className={labelClass}>Full name</label>
         <input id="qw-name" value={v.name} onChange={(e) => set("name", e.target.value)} required className={fieldClass} />
         <FieldError messages={errors.name} />
