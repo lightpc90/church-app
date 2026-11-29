@@ -1,9 +1,10 @@
 import Image from "next/image";
-import { Building2, HeartHandshake, Church, Globe2, Sparkles } from "lucide-react";
+import { Building2, HeartHandshake, Church, Globe2, Landmark, Sparkles } from "lucide-react";
 import PageHero from "@/components/site/PageHero";
 import { Card, Container, IconBadge, Section } from "@/components/site/primitives";
 import Reveal from "@/components/site/Reveal";
-import { AccountData } from "@/components/data/Data";
+import { getChurchDetails } from "@/lib/church-details";
+import { FUNDS, type FundKey } from "@/lib/church-details-data";
 import CopyButton from "./CopyButton";
 import givingImage from "../../../public/headers/offering.png";
 import bankLogo from "../../../public/headers/zenith-logo.jpg";
@@ -13,24 +14,20 @@ export const metadata = {
   description: "Give your tithes, offerings and seeds to RCCG Beautiful Gate Parish by bank transfer.",
 };
 
-// Accounts still holding a placeholder number are hidden so nobody transfers to the wrong account.
-const PLACEHOLDER_ACCOUNT_NUMBERS = new Set([1234567890]);
+const fundIcons: Record<FundKey, React.ReactNode> = {
+  titheAndOffering: <Church />,
+  building: <Building2 />,
+  welfare: <HeartHandshake />,
+  mission: <Globe2 />,
+  youth: <Sparkles />,
+};
 
-const funds = [
-  { key: "titheAndOffering", title: "Tithes & Offerings", icon: <Church />, body: "Honour the Lord with your substance and the firstfruits of your increase." },
-  { key: "building", title: "Building Fund", icon: <Building2 />, body: "Partner with us as we build a house for God's people." },
-  { key: "welfare", title: "Welfare", icon: <HeartHandshake />, body: "Care for members and neighbours in need." },
-  { key: "mission", title: "Missions", icon: <Globe2 />, body: "Take the Gospel beyond our walls." },
-  { key: "youth", title: "Youth", icon: <Sparkles />, body: "Invest in the next generation." },
-] as const;
-
-export default function Page() {
-  const visibleFunds = funds
-    .map((fund) => ({
-      ...fund,
-      accounts: AccountData[fund.key].filter((a) => !PLACEHOLDER_ACCOUNT_NUMBERS.has(a.accountNumber)),
-    }))
-    .filter((fund) => fund.accounts.length > 0);
+// Accounts come from the dashboard's "Church details" tab (or the built-in defaults).
+export default async function Page() {
+  const { bankAccounts } = await getChurchDetails();
+  const visibleFunds = FUNDS.map((fund) => ({ ...fund, icon: fundIcons[fund.key], accounts: bankAccounts.filter((a) => a.fund === fund.key) })).filter(
+    (fund) => fund.accounts.length > 0
+  );
 
   return (
     <>
@@ -69,13 +66,19 @@ export default function Page() {
                   </div>
                   <div className={`mt-6 grid gap-4 ${i === 0 ? "lg:grid-cols-2" : ""}`}>
                     {fund.accounts.map((account) => {
-                      const number = String(account.accountNumber);
+                      const number = account.accountNumber;
                       return (
-                        <div key={number + account.type} className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl bg-sand p-4">
-                          <Image src={bankLogo} alt={account.bank} width={48} height={48} className="size-12 rounded-xl bg-white object-contain p-1" />
+                        <div key={number + account.label} className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl bg-sand p-4">
+                          {/zenith/i.test(account.bank) ? (
+                            <Image src={bankLogo} alt={account.bank} width={48} height={48} className="size-12 rounded-xl bg-white object-contain p-1" />
+                          ) : (
+                            <span className="flex size-12 items-center justify-center rounded-xl bg-white text-royal" aria-hidden>
+                              <Landmark className="size-6" />
+                            </span>
+                          )}
                           <div className="min-w-[11rem] flex-1">
                             <p className="text-xs font-semibold tracking-wider text-stone uppercase">
-                              {account.bank} · {account.type}
+                              {account.bank} · {account.label}
                             </p>
                             <p className="mt-0.5 font-display text-2xl tracking-wider whitespace-nowrap text-ink tabular-nums">{number}</p>
                             <p className="truncate text-sm text-stone">{account.accountName}</p>

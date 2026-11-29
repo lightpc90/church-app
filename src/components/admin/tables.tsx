@@ -2,6 +2,7 @@
 
 import type { ColumnDef } from "@tanstack/react-table";
 import type {
+  FellowshipJoinRequest,
   Child,
   Elder,
   Enquiry,
@@ -17,6 +18,7 @@ import type {
 } from "@prisma/client";
 import type { AttendanceRow } from "@/lib/admin-data";
 import { canonicalDept } from "@/lib/departments";
+import { mapState } from "@/lib/fellowship-sheet";
 import { DataTable, type CsvColumn, type TableView } from "./table/DataTable";
 import { DateCell, HandledCell, MessageCell, PersonCell, PhoneCell, RowActions, WorkerStatusCell, formatDateTime } from "./table/cells";
 
@@ -315,6 +317,7 @@ const workerColumns: Cols<Worker> = [
     cell: ({ row }) => (
       <div>
         <PersonCell name={row.original.name || row.original.username || "-"} email={row.original.email} />
+        {row.original.title && <p className="mt-0.5 text-xs font-semibold text-ink/70">{row.original.title}</p>}
         {row.original.area && <p className="mt-0.5 text-xs text-stone">Lives in {row.original.area}</p>}
       </div>
     ),
@@ -362,6 +365,7 @@ export function WorkersTable({ data, toolbar }: { data: Worker[]; toolbar?: Reac
       csv={{
         filename: "workers",
         columns: [
+          { label: "Title", value: (r) => r.title },
           { label: "Name", value: (r) => r.name },
           { label: "Email", value: (r) => r.email },
           { label: "Phone", value: (r) => r.phone },
@@ -391,7 +395,26 @@ const hfcColumns: Cols<HouseFellowship> = [
       </div>
     ),
   },
-  { accessorKey: "zone", header: "Zone" },
+  { accessorKey: "zone", header: "Community" },
+  {
+    id: "map",
+    header: "On the map",
+    accessorFn: (r) => mapState(r),
+    cell: ({ row }) => {
+      const st = mapState(row.original);
+      return (
+        <span
+          className={
+            "inline-flex rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap " +
+            (st === "Found" ? "bg-emerald-50 text-emerald-800" : st === "Not found" ? "bg-red-50 text-red-800" : "bg-sand text-stone")
+          }
+          title={st === "Not found" ? "Check the address, or add latitude and longitude in the upload sheet." : undefined}
+        >
+          {st}
+        </span>
+      );
+    },
+  },
   {
     accessorKey: "host",
     header: "Host",
@@ -431,18 +454,20 @@ export function HouseFellowshipTable({ data, toolbar }: { data: HouseFellowship[
       columns={hfcColumns}
       data={data}
       toolbar={toolbar}
-      searchPlaceholder="Search centers, zones, hosts…"
+      searchPlaceholder="Search centers, communities, hosts…"
       emptyText="No house fellowship centers yet. Add the first one."
       csv={{
         filename: "house-fellowships",
         columns: [
           { label: "Center", value: (r) => r.center },
           { label: "Address", value: (r) => r.address },
-          { label: "Zone", value: (r) => r.zone },
+          { label: "Community", value: (r) => r.zone },
           { label: "Host", value: (r) => r.host },
           { label: "Host phone", value: (r) => r.host_phone },
           { label: "Teacher", value: (r) => r.teacher },
           { label: "Teacher phone", value: (r) => r.teacher_phone },
+          { label: "Latitude", value: (r) => (mapState(r) === "Found" ? r.lat : "") },
+          { label: "Longitude", value: (r) => (mapState(r) === "Found" ? r.lng : "") },
         ],
       }}
     />
@@ -669,6 +694,8 @@ type ChildAttendanceRow = {
   id: string;
   markedAt: Date;
   markedBy: string | null;
+  checkedOutAt: Date | null;
+  checkedOutBy: string | null;
   fullname: string;
   gender: string;
   dob: string;
@@ -691,6 +718,20 @@ const childAttendanceColumns: Cols<ChildAttendanceRow> = [
       </span>
     ),
   },
+  {
+    id: "checkedOutAt",
+    header: "Checked out",
+    accessorFn: (r) => r.checkedOutAt?.getTime() ?? 0,
+    cell: ({ row }) =>
+      row.original.checkedOutAt ? (
+        <span className="text-ink tabular-nums">
+          {timeOnly.format(row.original.checkedOutAt)}
+          {row.original.checkedOutBy && <span className="ml-2 text-xs text-stone">by {row.original.checkedOutBy}</span>}
+        </span>
+      ) : (
+        <span className="text-stone">Not recorded</span>
+      ),
+  },
 ];
 
 export function ChildAttendanceTable({ data, date }: { data: ChildAttendanceRow[]; date: string }) {
@@ -711,6 +752,57 @@ export function ChildAttendanceTable({ data, date }: { data: ChildAttendanceRow[
           { label: "Phone", value: (r) => r.guardian_phone },
           { label: "Checked in", value: (r) => timeOnly.format(r.markedAt) },
           { label: "Marked by", value: (r) => r.markedBy },
+          { label: "Checked out", value: (r) => (r.checkedOutAt ? timeOnly.format(r.checkedOutAt) : "") },
+          { label: "Checked out by", value: (r) => r.checkedOutBy },
+        ],
+      }}
+    />
+  );
+}
+
+/* ───────────── house fellowship join requests ───────────── */
+
+const joinColumns: Cols<FellowshipJoinRequest> = [
+  statusColumn("/api/fellowships/join-requests"),
+  createdAtColumn(),
+  { accessorKey: "fullname", header: "Name", cell: ({ row }) => <PersonCell name={row.original.fullname} email={row.original.email} /> },
+  { accessorKey: "phone", header: "Phone", enableSorting: false, cell: ({ row }) => <PhoneCell phone={row.original.phone} /> },
+  {
+    accessorKey: "fellowshipName",
+    header: "Wants to join",
+    cell: ({ row }) => (
+      <div>
+        <p className="font-semibold text-ink">{row.original.fellowshipName}</p>
+        {row.original.community && <p className="text-xs text-stone">{row.original.community}</p>}
+      </div>
+    ),
+  },
+  {
+    id: "actions",
+    cell: ({ row }) => (
+      <RowActions id={row.original.id} endpoint="/api/fellowships/join-requests" label={`join request from ${row.original.fullname}`} phone={row.original.phone} email={row.original.email} />
+    ),
+  },
+];
+
+export function FellowshipJoinTable({ data }: { data: FellowshipJoinRequest[] }) {
+  return (
+    <DataTable
+      columns={joinColumns}
+      data={data}
+      views={statusViews()}
+      searchPlaceholder="Search names, phones or fellowships"
+      emptyText="No join requests yet."
+      csv={{
+        filename: "house-fellowship-join-requests",
+        columns: [
+          createdCsv(),
+          { label: "Name", value: (r) => r.fullname },
+          { label: "Phone", value: (r) => r.phone },
+          { label: "Email", value: (r) => r.email },
+          { label: "Fellowship", value: (r) => r.fellowshipName },
+          { label: "Community", value: (r) => r.community },
+          ...statusCsv(),
         ],
       }}
     />

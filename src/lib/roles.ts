@@ -42,6 +42,7 @@ export type Resource =
   | "deskWorkers"
   | "deskChildren"
   | "events"
+  | "churchDetails"
   | "users"
   | "team"
   | "notifications"
@@ -68,6 +69,7 @@ const permissions: Record<Role, Partial<Record<Resource, Action[]>>> = {
     deskWorkers: ALL,
     deskChildren: ALL,
     events: ALL,
+    churchDetails: ALL,
     users: ALL,
     team: ALL,
     notifications: ALL,
@@ -86,6 +88,7 @@ const permissions: Record<Role, Partial<Record<Resource, Action[]>>> = {
     deskWorkers: ALL,
     deskChildren: ALL,
     events: ALL,
+    churchDetails: ALL,
     users: ALL,
   },
   pastor: {
@@ -95,7 +98,8 @@ const permissions: Record<Role, Partial<Record<Resource, Action[]>>> = {
     followUps: PASTORAL,
     enquiries: PASTORAL,
     registrations: VIEW,
-    houseFellowships: VIEW,
+    // "handle" = mark house fellowship join requests handled
+    houseFellowships: PASTORAL,
     workers: VIEW,
     attendance: VIEW,
     deskWorkers: PASTORAL,
@@ -131,6 +135,7 @@ export function resourceForEndpoint(endpoint: string): Resource | null {
     ["/api/naturalGroups", "registrations"],
     ["/api/ministries", "registrations"],
     ["/api/houseFellowshipCenters", "houseFellowships"],
+    ["/api/fellowships", "houseFellowships"],
     ["/api/workers", "workers"],
     ["/api/events", "events"],
     ["/api/users", "users"],

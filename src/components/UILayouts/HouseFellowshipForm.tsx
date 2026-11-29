@@ -108,15 +108,15 @@ const HouseFellowshipForm: FC<PropsType> = ({ setOpen, onCreated }) => {
             <FieldError messages={fieldErrors.teacher_phone} />
           </div>
           <div className="sm:col-span-2">
-            <label htmlFor="zone" className={labelClass}>Zone</label>
-            <select {...bind("zone")} required className={fieldClass}>
-              <option value="">Choose zone</option>
+            <label htmlFor="zone" className={labelClass}>
+              Community <span className="font-normal text-stone">(shown on the website instead of the address)</span>
+            </label>
+            <input {...bind("zone")} list="hfc-zones" required placeholder="e.g. Abijo GRA" className={fieldClass} />
+            <datalist id="hfc-zones">
               {Object.values(ZonesEnum).map((zone) => (
-                <option key={zone} value={zone}>
-                  {zone} Zone
-                </option>
+                <option key={zone} value={zone} />
               ))}
-            </select>
+            </datalist>
             <FieldError messages={fieldErrors.zone} />
           </div>
           <div className="space-y-4 sm:col-span-2">

@@ -40,6 +40,20 @@ export function attendanceWindow(at: Date = new Date()): WindowState {
 
 export const windowLabel = "Sundays, 6:30 – 8:00 AM";
 
+/** One-line status for the workers' desk banner. */
+export function windowNote(w: WindowState) {
+  if (w.open) return "Check-in open until 8:00 AM";
+  if (w.reason === "too-early") return "Check-in opens at 6:30 AM";
+  if (w.reason === "closed") return "Check-in closed at 8:00 AM";
+  return "Check-in opens Sunday, 6:30 AM";
+}
+
+/** Children's check-in and check-out: any time on a Sunday (Lagos). Registration is any day. */
+export function childrenDeskOpen(at: Date = new Date()) {
+  const { day, dateKey } = lagosParts(at);
+  return { open: day === ATTENDANCE.day, dateKey };
+}
+
 /** Great-circle distance in metres (haversine). */
 export function distanceM(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
   const R = 6_371_000;

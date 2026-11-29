@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { QrCode } from "lucide-react";
 import type { loadAttendance } from "@/lib/admin-data";
 import { AdminPanel, StatCard } from "../AdminCard";
 import { AttendanceTable } from "../tables";
@@ -15,6 +16,12 @@ export default function AttendanceReport({ data: a }: { data: Awaited<ReturnType
 
   return (
     <div className="space-y-6">
+      <Link
+        href="/admin/qr-poster"
+        className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-ink hover:border-ink/30"
+      >
+        <QrCode className="size-4" aria-hidden /> Print the check-in QR poster
+      </Link>
       <nav aria-label="Choose a Sunday" className="flex gap-2 overflow-x-auto pb-1">
         {a.sundays.map((d) => (
           <Link

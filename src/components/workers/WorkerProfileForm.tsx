@@ -3,13 +3,14 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Mail, Phone } from "lucide-react";
-import { DEPARTMENTS, OTHER_DEPARTMENT } from "@/lib/departments";
+import { DEPARTMENTS, ORDINATION_TITLES, OTHER_DEPARTMENT, canonicalDept } from "@/lib/departments";
 import { fieldClass, labelClass } from "../forms/fields";
 import { ConsentCheckbox, FieldError, FormMessage } from "../forms/FormBits";
 import { buttonVariants } from "../site/primitives";
 import { cn } from "@/lib/utils";
 
 type Values = {
+  title: string;
   name: string;
   phone: string;
   dept: string;
@@ -31,10 +32,12 @@ export default function WorkerProfileForm({
   initial: Values;
 }) {
   const router = useRouter();
-  const known = (DEPARTMENTS as readonly string[]).includes(initial.dept) || !initial.dept;
+  // Older department names ("Sunday School Teachers") show as their current one ("Sunday School").
+  const currentDept = initial.dept ? canonicalDept(initial.dept) : "";
+  const known = (DEPARTMENTS as readonly string[]).includes(currentDept) || !initial.dept;
   const [v, setV] = useState({
     ...initial,
-    dept: known ? initial.dept : OTHER_DEPARTMENT,
+    dept: known ? currentDept : OTHER_DEPARTMENT,
     deptOther: known ? "" : initial.dept,
     consent: false,
   });
@@ -84,6 +87,21 @@ export default function WorkerProfileForm({
             <Phone className="size-4" aria-hidden /> {account.phone}
           </span>
         )}
+      </div>
+
+      <div>
+        <label htmlFor="title" className={labelClass}>
+          Ordination title
+        </label>
+        <select id="title" value={v.title} onChange={(e) => set("title", e.target.value)} required className={fieldClass}>
+          <option value="" disabled>
+            Choose your title
+          </option>
+          {ORDINATION_TITLES.map((t) => (
+            <option key={t}>{t}</option>
+          ))}
+        </select>
+        <FieldError messages={fieldErrors.title} />
       </div>
 
       <div>

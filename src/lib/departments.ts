@@ -2,22 +2,22 @@
 // (docs/HANDOFF.md). Pure module: used on the server and in the registration form.
 
 export const DEPARTMENTS = [
-  "Choir",
+  "Minister",
   "Media/Technical",
+  "Choir",
   "Ushering",
-  "Protocol",
   "Sanitation",
-  "Security",
-  "Hospitality",
-  "Welfare",
-  "Prayer / Intercessory",
-  "Evangelism / Follow-up",
-  "Sunday School Teachers",
-  "Children Ministry",
-  "Teens Ministry",
-  "Drama",
-  "Finance",
+  "Protocol",
+  "Prayer",
+  "Sunday School",
+  "Children/Teen",
+  "Holy Police/RV",
+  "Evangelism",
 ] as const;
+
+/** Ordination titles a worker chooses when registering. */
+export const ORDINATION_TITLES = ["Pastor", "Assistant Pastor", "Deacon", "Deaconess", "Brother", "Sister"] as const;
+export type OrdinationTitle = (typeof ORDINATION_TITLES)[number];
 
 export const OTHER_DEPARTMENT = "Other";
 
@@ -28,6 +28,12 @@ export const OTHER_DEPARTMENT = "Other";
  */
 export const DEPARTMENT_ALIASES: Record<string, readonly string[]> = {
   "Media/Technical": ["Media", "Technical / Sound", "Technical", "Sound", "Media / Technical", "Media & Technical"],
+  // 2026-11-29 department list: older names fold into the new ones.
+  Prayer: ["Prayer / Intercessory", "Intercessory", "Prayer Ministry"],
+  "Sunday School": ["Sunday School Teachers", "Sunday School Teacher"],
+  "Children/Teen": ["Children Ministry", "Teens Ministry", "Children", "Teens", "Children / Teen", "Children & Teens"],
+  "Holy Police/RV": ["Security", "Holy Police", "RV", "Holy Police / RV"],
+  Evangelism: ["Evangelism / Follow-up", "Follow-up", "Evangelism & Follow-up"],
 };
 
 /** The current name for a department, e.g. "media" or "Technical / Sound" → "Media/Technical". */

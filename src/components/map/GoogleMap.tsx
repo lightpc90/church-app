@@ -6,6 +6,7 @@ import { MapPin } from "lucide-react";
 import Link from "next/link";
 import { directionsUrl, site } from "@/lib/site";
 import { useConsent } from "../consent/ConsentProvider";
+import { useChurchDetails } from "../church-details/ChurchDetailsProvider";
 
 const MAP_SCRIPT_ID = "google-maps";
 
@@ -16,6 +17,7 @@ const MapComponent = () => {
   const [once, setOnce] = useState(false);
   const { ready, choices, save } = useConsent();
   const apiKey = process.env.NEXT_PUBLIC_API_KEY;
+  const { address } = useChurchDetails();
   // Google Maps sets cookies, so it only loads with consent (or a click on "Show map").
   const allowed = ready && (choices.media || once);
 
@@ -47,7 +49,7 @@ const MapComponent = () => {
       <div className="flex h-full min-h-[20rem] flex-col items-center justify-center gap-3 p-8 text-center text-ink">
         <MapPin className="size-10 text-royal" aria-hidden />
         <span className="font-display text-2xl">{site.fullName}</span>
-        <span className="max-w-xs text-stone">{site.address}</span>
+        <span className="max-w-xs text-stone">{address}</span>
         <a
           href={directionsUrl}
           target="_blank"

@@ -2,11 +2,11 @@ import { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { authorize, fail, json, parseBody, serverError } from "@/lib/api";
 import { deskMoment } from "@/lib/desk";
-import { lagosParts } from "@/lib/attendance-rules";
+import { childrenDeskOpen, lagosParts } from "@/lib/attendance-rules";
 import { deskChildMarkSchema, deskUndoSchema } from "@/lib/validation";
 
-// Children's check-in at the children's desk. Any day (children's activities aren't only Sunday
-// mornings); one record per child per Lagos date.
+// Children's check-in at the children's desk. Sundays only, at any time of day (no window and no
+// location check); one record per child per Lagos date. Check-out is in ./checkout.
 
 export async function POST(req: Request) {
   const { staff, denied } = await authorize("handle", "deskChildren");
@@ -15,6 +15,7 @@ export async function POST(req: Request) {
   if (body.error) return body.error;
   const moment = deskMoment(body.data.markedAt);
   if ("error" in moment) return fail(422, moment.error);
+  if (!childrenDeskOpen(moment.at).open) return fail(403, "Children can only be checked in on Sundays.", { code: "not-sunday" });
 
   const child = await prisma.child.findUnique({ where: { id: body.data.childId }, select: { id: true } });
   if (!child) return fail(404, "Child not found");

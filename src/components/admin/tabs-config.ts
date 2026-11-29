@@ -17,6 +17,7 @@ import {
   CalendarDays,
   UserCheck,
   Baby,
+  Landmark,
 } from "lucide-react";
 import { TabParamsEnum } from "../enums/Enums";
 import type { Resource } from "@/lib/roles";
@@ -35,6 +36,7 @@ export const AdminTabs: { name: string; param: TabParamsEnum; Icon: typeof Layou
   { name: "Attendance", param: TabParamsEnum.ATTENDANCE, Icon: CalendarCheck, resource: "attendance" },
   { name: "Workers' desk", param: TabParamsEnum.WORKER_DESK, Icon: UserCheck, resource: "deskWorkers" },
   { name: "Children's desk", param: TabParamsEnum.CHILDREN_DESK, Icon: Baby, resource: "deskChildren" },
+  { name: "Church details", param: TabParamsEnum.CHURCH_DETAILS, Icon: Landmark, resource: "churchDetails" },
   { name: "Team & Roles", param: TabParamsEnum.TEAM, Icon: UsersRound, resource: "team", superAdmin: true },
   { name: "Notifications", param: TabParamsEnum.NOTIFICATIONS, Icon: BellRing, resource: "notifications", superAdmin: true },
   { name: "Integrations", param: TabParamsEnum.INTEGRATIONS, Icon: Plug, resource: "integrations", superAdmin: true },

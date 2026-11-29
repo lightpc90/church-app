@@ -24,6 +24,8 @@ import EventsManager from "@/components/admin/tabs/EventsManager";
 import { instagramStatus } from "@/lib/instagram";
 import TeamManager from "@/components/admin/tabs/TeamManager";
 import NotificationSettingsForm from "@/components/admin/tabs/NotificationSettingsForm";
+import ChurchDetailsForm from "@/components/admin/tabs/ChurchDetailsForm";
+import { DEFAULT_CHURCH_DETAILS, type FundKey } from "@/lib/church-details-data";
 import {
   EnquiriesTable,
   FollowUpTable,
@@ -42,11 +44,12 @@ const descriptions: Partial<Record<TabParamsEnum, string>> = {
   [TabParamsEnum.FOLLOW_UP]: "New converts from “How can I be saved?”. Reach out to each person.",
   [TabParamsEnum.ENQUIRIES]: "Messages from the contact form.",
   [TabParamsEnum.REGISTRATIONS]: "Sign-ups for natural groups and ministries.",
-  [TabParamsEnum.HOUSE_FELLOWSHIP]: "Centers listed on the public House Fellowships page.",
+  [TabParamsEnum.HOUSE_FELLOWSHIP]: "Fellowship centers, and requests to join from the website's “near me” search. Upload a CSV or Excel file to update the list.",
   [TabParamsEnum.WORKERS]: "Members serving across departments. New registrations from the Workers' portal need approval.",
   [TabParamsEnum.WORKER_DESK]: "Check in workers who can't do it on their own phone, and register new workers. Works through network drops.",
   [TabParamsEnum.CHILDREN_DESK]: "Check children in, and register new children with their parent or guardian present.",
   [TabParamsEnum.EVENTS]: "Events shown on the public Events page.",
+  [TabParamsEnum.CHURCH_DETAILS]: "The church's phone numbers, email, address and the bank accounts on the Give page.",
   [TabParamsEnum.ATTENDANCE]: "Sunday check-ins from the Workers' portal (6:30 to 8:00 AM, within 100 m of the church).",
   [TabParamsEnum.TEAM]: "Who can sign in to this dashboard, and what each person can see and do.",
   [TabParamsEnum.INTEGRATIONS]: "Connections to other services, like the Instagram feed on the home page.",
@@ -66,7 +69,12 @@ async function renderTab(menu: TabParamsEnum, staff: StaffMember, group?: string
     case TabParamsEnum.REGISTRATIONS:
       return <Registrations data={await loadRegistrations(group)} />;
     case TabParamsEnum.HOUSE_FELLOWSHIP:
-      return <HouseFellowshipManager data={await adminQueries.houseFellowships()} />;
+      return (
+        <HouseFellowshipManager
+          data={await adminQueries.houseFellowships()}
+          joinRequests={await prisma.fellowshipJoinRequest.findMany({ orderBy: { createdAt: "desc" }, take: 500 })}
+        />
+      );
     case TabParamsEnum.WORKERS:
       return (
         <WorkersManager
@@ -81,6 +89,18 @@ async function renderTab(menu: TabParamsEnum, staff: StaffMember, group?: string
       return <ChildrenDeskTab data={await loadChildrenDesk(date)} />;
     case TabParamsEnum.EVENTS:
       return <EventsManager events={await prisma.event.findMany({ orderBy: { createdAt: "desc" } })} now={Date.now()} />;
+    case TabParamsEnum.CHURCH_DETAILS: {
+      const row = await prisma.churchDetails.findUnique({ where: { key: "default" } });
+      return (
+        <ChurchDetailsForm
+          initial={row ? { address: row.address, phones: row.phones, email: row.email, bankAccounts: row.bankAccounts.map((a) => ({ ...a, fund: a.fund as FundKey })) } : DEFAULT_CHURCH_DETAILS}
+          saved={!!row}
+          updatedBy={row?.updatedBy ?? null}
+          updatedAt={row?.updatedAt.toISOString() ?? null}
+          canEdit={can(staff.role, "manage", "churchDetails")}
+        />
+      );
+    }
     case TabParamsEnum.ATTENDANCE:
       return <AttendanceReport data={await loadAttendance(staff, date)} />;
     case TabParamsEnum.TEAM:

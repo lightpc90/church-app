@@ -1,18 +1,20 @@
 import { BookOpen, HandHeart, Home, MessageCircle, Users } from "lucide-react";
+import FellowshipFinder from "@/components/fellowship/FellowshipFinder";
 import PageHero from "@/components/site/PageHero";
 import { ButtonLink, Card, Container, IconBadge, Section, SectionHeading } from "@/components/site/primitives";
 import ContactInfo from "@/components/contactInfo/ContactInfo";
-import { site, weeklyServices } from "@/lib/site";
+import { weeklyServices } from "@/lib/site";
+import { getChurchDetails } from "@/lib/church-details";
 import { whatsappNumber } from "@/lib/phone";
 import HeaderImage from "../../../public/randomChurchPic.jpg";
 
 export const metadata = {
   title: "House Fellowship Centers",
-  description: "Join a RCCG Beautiful Gate house fellowship near you. We meet every Sunday evening. Contact the church to be connected.",
+  description: "Find a RCCG Beautiful Gate house fellowship near you: type your address to see the closest fellowships and ask to join.",
 };
 
-// Center addresses and hosts' phone numbers are private, so they're no longer listed publicly.
-// Admins still manage centers on the dashboard, and the church connects people to the nearest one.
+// The "near me" search shows each fellowship's name, community and the teacher's and host's
+// phone numbers, never the street address. Centers are managed on the dashboard.
 
 const fellowshipTime =
   weeklyServices.flatMap((d) => d.items.map((i) => ({ day: d.day, ...i }))).find((i) => i.name === "House Fellowship") ??
@@ -24,8 +26,8 @@ const expect = [
   { icon: <Users />, title: "Friendship", body: "A small, welcoming group of neighbours who look out for each other." },
 ];
 
-export default function Page() {
-  const whatsapp = site.phones[0];
+export default async function Page() {
+  const whatsapp = (await getChurchDetails()).phones[0] ?? "";
 
   return (
     <>
@@ -64,10 +66,12 @@ export default function Page() {
               </IconBadge>
               <h2 className="mt-5 font-display text-2xl font-medium text-ink">Find a fellowship near you</h2>
               <p className="mt-3 text-stone">
-                We have centers in many neighbourhoods. To keep our hosts&apos; homes and details private, we don&apos;t
-                list them online. Contact the church and we&apos;ll connect you with the center closest to you.
+                We have centers in many neighbourhoods. Type your address to see the ones closest to you, then call the
+                teacher or ask to join.
               </p>
-              <ContactInfo className="mt-6" />
+              <FellowshipFinder />
+              <p className="mt-8 border-t border-line pt-6 text-sm text-stone">Prefer to talk to someone? Contact the church:</p>
+              <ContactInfo className="mt-4" />
               <div className="mt-7 flex flex-wrap gap-3">
                 <ButtonLink href="/contact-us" size="lg">
                   Send us a message
