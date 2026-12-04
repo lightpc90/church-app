@@ -90,7 +90,7 @@ export default function Home() {
         <div className="absolute inset-0 -z-10 bg-linear-to-r from-ink/80 via-ink/30 to-transparent" />
 
         <Container>
-          <div className="max-w-3xl animate-in fade-in slide-in-from-bottom-6 duration-1000">
+          <div className="max-w-3xl animate-hero-rise motion-reduce:animate-none">
             <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold tracking-[0.18em] uppercase backdrop-blur-md">
               <span className="size-1.5 rounded-full bg-gold" aria-hidden />
               {site.tagline}

@@ -1,12 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Menu, X, ArrowUpRight } from "lucide-react";
 import NavAccount from "./NavAccount";
-import * as Dropdown from "@radix-ui/react-dropdown-menu";
 import Logo from "./Logo";
 import SocialMedia from "../social-media/SocialMedia";
 import { ButtonLink } from "../site/primitives";
@@ -73,38 +71,7 @@ export default function Navbar() {
                 {link.label}
               </NavItem>
             ))}
-            <Dropdown.Root modal={false}>
-              <Dropdown.Trigger
-                className={cn(
-                  navItemClass(solid, connectActive),
-                  "group inline-flex items-center gap-1 outline-hidden"
-                )}
-              >
-                Get Connected
-                <ChevronDown className="size-4 transition-transform group-data-[state=open]:rotate-180" aria-hidden />
-              </Dropdown.Trigger>
-              <Dropdown.Portal>
-                <Dropdown.Content
-                  align="center"
-                  sideOffset={14}
-                  className="z-[60] w-[34rem] rounded-3xl border border-line bg-white p-3 shadow-lift data-[state=open]:animate-in data-[state=open]:fade-in data-[state=open]:slide-in-from-top-2 data-[state=closed]:animate-out data-[state=closed]:fade-out"
-                >
-                  <div className="grid grid-cols-2 gap-1">
-                    {connectNav.map((link) => (
-                      <Dropdown.Item key={link.href} asChild>
-                        <Link
-                          href={link.href}
-                          className="block rounded-2xl p-4 outline-hidden transition-colors hover:bg-sand focus:bg-sand"
-                        >
-                          <span className="block font-semibold text-ink">{link.label}</span>
-                          <span className="mt-0.5 block text-sm text-stone">{link.description}</span>
-                        </Link>
-                      </Dropdown.Item>
-                    ))}
-                  </div>
-                </Dropdown.Content>
-              </Dropdown.Portal>
-            </Dropdown.Root>
+            <ConnectMenu solid={solid} active={connectActive} pathname={pathname} />
             <NavItem href="/contact-us" active={isActive(pathname, "/contact-us")} solid={solid}>
               Contact
             </NavItem>
@@ -134,26 +101,17 @@ export default function Navbar() {
         </div>
       </header>
 
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.div
+      {menuOpen && (
+          <div
             id="mobile-nav"
-            key="mobile-nav"
             role="dialog"
             aria-modal="true"
             aria-label="Site menu"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-40 overflow-y-auto bg-ink text-white lg:hidden"
+            className="fixed inset-0 z-40 animate-in overflow-y-auto bg-ink text-white duration-250 fade-in lg:hidden"
           >
-            <motion.nav
+            <nav
               aria-label="Mobile"
-              initial={{ y: 16, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ duration: 0.35, delay: 0.05 }}
-              className="mx-auto flex min-h-full max-w-xl flex-col px-6 pt-28 pb-10"
+              className="mx-auto flex min-h-full max-w-xl animate-in flex-col px-6 pt-28 pb-10 delay-50 duration-350 fade-in slide-in-from-bottom-4"
             >
               <ul className="space-y-1">
                 {[...primaryNav, { label: "Contact", href: "/contact-us" }].map((link) => (
@@ -191,10 +149,9 @@ export default function Navbar() {
                 </div>
                 <SocialMedia className="mt-8 text-white/70" />
               </div>
-            </motion.nav>
-          </motion.div>
+            </nav>
+          </div>
         )}
-      </AnimatePresence>
     </>
   );
 }
@@ -228,5 +185,76 @@ function NavItem({
     <Link href={href} aria-current={active ? "page" : undefined} className={navItemClass(solid, active)}>
       {children}
     </Link>
+  );
+}
+
+/**
+ * Desktop "Get Connected" menu. A small disclosure (button + panel) instead of a menu library:
+ * Tab moves through the links, Escape or a click outside closes it and returns focus to the button.
+ */
+function ConnectMenu({ solid, active, pathname }: { solid: boolean; active: boolean; pathname: string }) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- close on route change
+    setOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => !root.current?.contains(e.target as Node) && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      button.current?.focus();
+    };
+    const onFocus = (e: FocusEvent) => !root.current?.contains(e.target as Node) && setOpen(false);
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("focusin", onFocus);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("focusin", onFocus);
+    };
+  }, [open]);
+
+  return (
+    <div ref={root} className="relative">
+      <button
+        ref={button}
+        type="button"
+        aria-expanded={open}
+        aria-controls="connect-menu"
+        onClick={() => setOpen((o) => !o)}
+        className={cn(navItemClass(solid, active), "group inline-flex items-center gap-1 outline-hidden focus-visible:ring-2 focus-visible:ring-gold")}
+      >
+        Get Connected
+        <ChevronDown className={cn("size-4 transition-transform", open && "rotate-180")} aria-hidden />
+      </button>
+      {open && (
+        <div
+          id="connect-menu"
+          className="absolute top-full left-1/2 z-[60] mt-3.5 w-[34rem] -translate-x-1/2 animate-in rounded-3xl border border-line bg-white p-3 shadow-lift duration-200 fade-in slide-in-from-top-2"
+        >
+          <ul className="grid grid-cols-2 gap-1">
+            {connectNav.map((link) => (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  onClick={() => setOpen(false)}
+                  className="block rounded-2xl p-4 outline-hidden transition-colors hover:bg-sand focus-visible:bg-sand"
+                >
+                  <span className="block font-semibold text-ink">{link.label}</span>
+                  <span className="mt-0.5 block text-sm text-stone">{link.description}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
   );
 }

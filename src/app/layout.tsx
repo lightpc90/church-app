@@ -12,7 +12,8 @@ const fraunces = Fraunces({
   subsets: ["latin"],
   variable: "--font-fraunces",
   display: "swap",
-  axes: ["SOFT", "opsz"],
+  // Optical sizing only: the SOFT axis isn't used and made the font file much larger.
+  axes: ["opsz"],
 });
 
 const DESCRIPTION =
