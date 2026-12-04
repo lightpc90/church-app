@@ -1,7 +1,7 @@
 "use client";
 
-import { motion, AnimatePresence, easeOut } from "framer-motion";
 import { useEffect, useState, FC } from "react";
+import { createPortal } from "react-dom";
 import { X, ArrowRight, Loader2 } from "lucide-react";
 import { fieldClass, labelClass } from "../forms/fields";
 import { buttonVariants } from "../site/primitives";
@@ -225,17 +225,15 @@ const GroupModal: FC<GroupLayoutPropsType> = ({ group }) => {
 
   return (
     <>
-      <AnimatePresence>
-        {showModal && (
-          <motion.div
-            key="groupmodal"
-            className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-6"
+      {showModal &&
+        // Rendered at the end of <body>: inside the page, a scroll-animated parent (.reveal) would
+        // trap position:fixed and the backdrop would only cover the group card.
+        createPortal(
+          <div
+            className="fixed inset-0 z-[100] flex animate-in items-end justify-center duration-200 fade-in sm:items-center sm:p-6"
             role="dialog"
             aria-modal="true"
             aria-labelledby="group-modal-title"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
           >
             <button
               type="button"
@@ -243,12 +241,8 @@ const GroupModal: FC<GroupLayoutPropsType> = ({ group }) => {
               className="absolute inset-0 bg-ink/60 backdrop-blur-sm"
               onClick={() => setShowModal(false)}
             />
-            <motion.div
-              initial={{ y: 40, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 40, opacity: 0 }}
-              transition={{ duration: 0.35, ease: easeOut }}
-              className="relative flex max-h-[92svh] w-full max-w-xl flex-col overflow-hidden rounded-t-[2rem] bg-ivory shadow-lift sm:rounded-[2rem]"
+            <div
+              className="relative flex animate-in duration-350 ease-out fade-in slide-in-from-bottom-10 max-h-[92svh] w-full max-w-xl flex-col overflow-hidden rounded-t-[2rem] bg-ivory shadow-lift sm:rounded-[2rem]"
             >
               <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-5 sm:px-8">
                 <div>
@@ -269,10 +263,10 @@ const GroupModal: FC<GroupLayoutPropsType> = ({ group }) => {
               <div className="overflow-y-auto px-6 py-6 sm:px-8">
                 {config.isChildren ? <ChildForm config={config} /> : <MemberForm config={config} groupName={group.name} />}
               </div>
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>,
+          document.body
         )}
-      </AnimatePresence>
 
       <button
         type="button"

@@ -106,6 +106,10 @@
 
   --animate-ken-burns: ken-burns 14s ease-out both;
   --animate-fade-in: fade-in 1.2s ease-out both;
+  /* Hero headlines: fade and slide up. Starts faintly visible (not 0) on purpose: browsers only count
+     the headline as shown once it's above zero opacity, so starting at 0 delayed the page's measured
+     load (Largest Contentful Paint) until after the JavaScript ran. */
+  --animate-hero-rise: hero-rise 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 
   @keyframes ken-burns {
     from { transform: scale(1.12); }
@@ -114,6 +118,10 @@
   @keyframes fade-in {
     from { opacity: 0; }
     to { opacity: 1; }
+  }
+  @keyframes hero-rise {
+    from { opacity: 0.12; transform: translateY(28px); }
+    to { opacity: 1; transform: none; }
   }
 }
 

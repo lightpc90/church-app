@@ -36,7 +36,7 @@ export default function PageHero({
       <div className="absolute inset-0 -z-10 bg-linear-to-t from-ink via-ink/60 to-ink/20" />
       <div className="absolute inset-0 -z-10 bg-linear-to-r from-ink/70 to-transparent" />
       <Container>
-        <div className="max-w-3xl animate-in fade-in slide-in-from-bottom-4 duration-700">
+        <div className="max-w-3xl animate-hero-rise motion-reduce:animate-none">
           {eyebrow && <p className="eyebrow mb-5 text-gold">{eyebrow}</p>}
           <h1 className="font-display text-4xl leading-[1.05] font-medium tracking-tight sm:text-6xl">
             {title}
