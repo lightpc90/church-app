@@ -28,7 +28,7 @@ export default function OfflinePage() {
             <ul className="mt-4 space-y-4">
               {weeklyServices.map((d) => (
                 <li key={d.day}>
-                  <p className="text-xs font-semibold tracking-[0.2em] text-gold uppercase">{d.day}</p>
+                  <p className="text-xs font-semibold tracking-[0.2em] text-gold-deep uppercase">{d.day}</p>
                   <ul className="mt-1 space-y-1">
                     {d.items.map((i) => (
                       <li key={i.name} className="flex justify-between gap-4 text-sm">

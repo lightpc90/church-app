@@ -3,6 +3,7 @@ import LegalPage from "@/components/site/LegalPage";
 import { site } from "@/lib/site";
 
 export const metadata = {
+  alternates: { canonical: "/privacy" },
   title: "Privacy Policy",
   description: `How ${site.fullName} collects, uses and protects your personal information.`,
 };

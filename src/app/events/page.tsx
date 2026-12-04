@@ -7,6 +7,7 @@ import prisma from "@/lib/prisma";
 import { parseEventDate } from "@/lib/events";
 
 export const metadata = {
+  alternates: { canonical: "/events" },
   title: "Events",
   description: "Upcoming conferences, special services and gatherings at RCCG Beautiful Gate Parish.",
 };

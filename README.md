@@ -96,6 +96,20 @@ slows down the form.
   3-hour window, unique per video). It depends on someone loading a page with the player; the button is
   quicker. Super admins can switch the automatic alert off on the Go live tab.
 
+## Spam protection, sign-in loading, SEO and headers
+
+- **Public forms** (prayer request, testimony, contact, new convert, group sign-ups) go through
+  `spamCheck` in `src/lib/api.ts`: a hidden `website` field (`<BotTrap />`) and `_t` (ms the form was
+  open, under 2 s = bot) make bots get a fake "success" with nothing saved; a visitor may send 5 of one
+  form and 15 in all per 10 minutes (in-memory per server instance).
+- **Clerk** loads only in `/workers` and `/admin` (their `layout.tsx` wraps pages in `ClerkShell`).
+  Public pages' navbar uses `NavAccount`, which reads Clerk's `__client_uat` cookie to show "Sign in" or
+  "My account"; `/account` sends staff to `/admin` and everyone else to `/workers`.
+- `src/app/sitemap.ts` (update when adding a public page), `src/app/robots.ts`, canonical URLs per page.
+- Security headers are set in `next.config.mjs` (no script CSP yet: Clerk, YouTube and Maps need care).
+- Gold text on light backgrounds uses `text-gold-deep` (plain gold fails contrast); `.eyebrow` defaults
+  to it, add `text-gold` on dark backgrounds.
+
 ## Workers and Sunday attendance
 
 - `/workers` routes people: signed out → sign in / create account (Clerk: **email or Google**; phone

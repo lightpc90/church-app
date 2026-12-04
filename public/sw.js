@@ -2,7 +2,7 @@
  *
  * - Public pages: network first, saved as people visit them, served from the cache when offline.
  * - App files and images: cached for speed.
- * - Private areas (/admin, /workers, /api, sign-in) are NEVER stored: they hold personal data.
+ * - Private areas (/admin, /workers, /account, /api, sign-in) are NEVER stored: they hold personal data.
  *   When offline they show the offline page instead.
  * - Anything else falls back to /offline.
  *   Failed navigations are redirected to /offline?from=<page> rather than showing the offline page at
@@ -11,13 +11,13 @@
  * - Push alerts ("we're live", and staff alerts): shows the notification; tapping it opens the page.
  * Bump VERSION to clear old caches after big changes.
  */
-const VERSION = "bg-v4";
+const VERSION = "bg-v5";
 const PAGES = `${VERSION}-pages`;
 const ASSETS = `${VERSION}-assets`;
 const IMAGES = `${VERSION}-images`;
 const OFFLINE_URL = "/offline";
 const PRECACHE = [OFFLINE_URL, "/", "/icons/icon192x192.png"];
-const PRIVATE = [/^\/admin/, /^\/workers/, /^\/api\//, /^\/sign-in/, /^\/sign-up/, /^\/sso-callback/];
+const PRIVATE = [/^\/admin/, /^\/workers/, /^\/api\//, /^\/sign-in/, /^\/sign-up/, /^\/sso-callback/, /^\/account/];
 const MAX_IMAGES = 80;
 
 const cacheable = (res) => res && res.ok && res.type === "basic" && !res.redirected;

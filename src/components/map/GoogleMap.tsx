@@ -74,7 +74,7 @@ const MapComponent = () => {
               </button>{" "}
               ·{" "}
               <Link href="/cookies" className="font-semibold text-royal hover:underline">
-                Learn more
+                About cookies
               </Link>
             </p>
           </div>

@@ -4,6 +4,7 @@ import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { getStaff, type StaffMember } from "./auth";
 import { can, type Action, type Resource } from "./roles";
+import { rateLimited } from "./rate-limit";
 
 /**
  * Shared CRUD route-handler factory.
@@ -111,6 +112,12 @@ export function collectionHandlers(model: Delegate, schema: z.ZodType, policy: P
     }
     const raw = await req.json().catch(() => undefined);
     if (raw === undefined) return fail(400, "Request body must be valid JSON");
+    if (policy.publicCreate) {
+      const spam = spamCheck(req, raw, policy.resource);
+      if (spam === "limited") return fail(429, "You've sent several forms in a short time. Please wait a few minutes and try again.");
+      // Bots get a normal-looking reply, so they don't learn to dodge the trap; nothing is saved or sent.
+      if (spam === "bot") return json({ success: true, data: null }, 201);
+    }
     if (policy.requireConsent) {
       const consent = (raw as { consent?: unknown } | null)?.consent;
       if (consent !== true && consent !== "true") {
@@ -133,6 +140,24 @@ export function collectionHandlers(model: Delegate, schema: z.ZodType, policy: P
   }
 
   return { GET, POST };
+}
+
+/**
+ * Spam guard for public forms (the forms add `website` and `_t`, see useFormSubmit):
+ * - `website` is a hidden field people never see; bots that fill every field fill it.
+ * - `_t` is how long the form was open (ms). People take longer than 2 seconds; bots don't.
+ *   Missing `_t` is allowed, so a page cached before this change still works.
+ * - At most 5 of one form and 15 forms in all per visitor in 10 minutes (per server instance).
+ */
+function spamCheck(req: Request, raw: unknown, resource: Resource): "ok" | "bot" | "limited" {
+  const r = (raw ?? {}) as { website?: unknown; _t?: unknown };
+  if (typeof r.website === "string" && r.website.trim()) return "bot";
+  if (typeof r._t === "number" && r._t < 2000) return "bot";
+  const tenMin = 10 * 60_000;
+  // Both counters always advance, so neither limit can be dodged by alternating forms.
+  const perForm = rateLimited(req, `form:${resource}`, 5, tenMin);
+  const all = rateLimited(req, "form:any", 15, tenMin);
+  return perForm || all ? "limited" : "ok";
 }
 
 export function itemHandlers(model: Delegate, schema: z.ZodType, policy: Pick<Policy, "resource" | "publicRead" | "scope">) {

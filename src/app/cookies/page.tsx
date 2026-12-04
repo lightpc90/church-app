@@ -4,6 +4,7 @@ import { CookieSettingsButton } from "@/components/consent/ConsentBanner";
 import { site } from "@/lib/site";
 
 export const metadata = {
+  alternates: { canonical: "/cookies" },
   title: "Cookie Policy",
   description: `The cookies ${site.fullName}'s website uses, and how to change your choice.`,
 };

@@ -5,6 +5,7 @@ import TestimonyForm from "@/components/UILayouts/TestimonyForm";
 import testimonyImage from "../../../public/randomChurchPic2.jpg";
 
 export const metadata = {
+  alternates: { canonical: "/testimony" },
   title: "Share a Testimony",
   description: "Tell RCCG Beautiful Gate what the Lord has done for you.",
 };

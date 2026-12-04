@@ -7,7 +7,7 @@ import { fieldClass, labelClass } from "../forms/fields";
 import { buttonVariants } from "../site/primitives";
 import { cn } from "@/lib/utils";
 import { useFormSubmit } from "../forms/useFormSubmit";
-import { ConsentCheckbox, FieldError, FormMessage } from "../forms/FormBits";
+import { BotTrap, ConsentCheckbox, FieldError, FormMessage } from "../forms/FormBits";
 
 type GroupLayoutPropsType = {
   group: {
@@ -92,6 +92,7 @@ function MemberForm({ config, groupName }: { config: GroupConfig; groupName: str
 
   return (
     <form onSubmit={onSubmit} className="space-y-5">
+      <BotTrap />
             <div>
         <label className={labelClass} htmlFor="fullname">Full Name</label>
         <input {...bind("fullname")} type="text" placeholder="John David" autoComplete="name" required className={inputClass} />
@@ -147,6 +148,7 @@ function ChildForm({ config }: { config: GroupConfig }) {
 
   return (
     <form onSubmit={onSubmit} className="space-y-5">
+      <BotTrap />
       <p className="eyebrow">Parent / guardian</p>
       <div>
         <label className={labelClass} htmlFor="guardian_fullname">Full Name</label>

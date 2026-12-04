@@ -5,7 +5,7 @@ import { ButtonLink, IconBadge } from "@/components/site/primitives";
 import { getCurrentWorker } from "@/lib/workers";
 import { windowLabel } from "@/lib/attendance-rules";
 
-export const metadata = { title: "Workers' Portal" };
+export const metadata = { title: "Workers' Portal", alternates: { canonical: "/workers" } };
 export const dynamic = "force-dynamic";
 
 const steps = [

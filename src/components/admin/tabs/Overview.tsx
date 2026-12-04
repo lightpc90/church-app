@@ -85,7 +85,7 @@ export default function Overview({ data: o, role }: { data: Awaited<ReturnType<t
                         <p className="font-medium text-ink group-hover:text-royal">{a.name}</p>
                         <span className="shrink-0 text-xs text-stone">{ago(a.createdAt)}</span>
                       </div>
-                      <p className="text-xs font-semibold tracking-wider text-gold uppercase">{a.kind}</p>
+                      <p className="text-xs font-semibold tracking-wider text-gold-deep uppercase">{a.kind}</p>
                       <p className="mt-1 line-clamp-1 text-sm text-stone">{a.preview}</p>
                     </Link>
                   </li>

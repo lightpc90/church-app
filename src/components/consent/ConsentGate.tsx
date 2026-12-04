@@ -49,7 +49,7 @@ export default function ConsentGate({
           <p className="max-w-md text-xs leading-relaxed text-white/65 sm:text-sm">
             This video is hosted on YouTube. Playing it lets YouTube (Google) store data on your device.{" "}
             <Link href="/cookies" className="font-semibold text-gold underline-offset-2 hover:underline">
-              Learn more
+              About cookies
             </Link>
           </p>
           <button
