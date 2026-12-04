@@ -23,7 +23,7 @@ const values = [
 const pastors: { name: string; role?: string; image?: string }[] = [
   { name: "Pastor Egra Akpofure", role: "PICP" },
   { name: "Pastor Deji Adeniyi", role: "APICP" },
-  { name: "Pastor Oluseye Opasanya" },
+  { name: "Pastor Oluseye Opasanya", role: "Pastor" },
 ];
 
 const initials = (name: string) =>
