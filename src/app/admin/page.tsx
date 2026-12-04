@@ -25,6 +25,12 @@ import { instagramStatus } from "@/lib/instagram";
 import TeamManager from "@/components/admin/tabs/TeamManager";
 import NotificationSettingsForm from "@/components/admin/tabs/NotificationSettingsForm";
 import ChurchDetailsForm from "@/components/admin/tabs/ChurchDetailsForm";
+import LivePanel from "@/components/admin/tabs/LivePanel";
+import PhoneAlertsCard from "@/components/admin/PhoneAlertsCard";
+import type { PushTopic } from "@/components/pwa/usePushAlerts";
+import { countByTopic, pushConfigured, vapidPublicKey } from "@/lib/push";
+import { liveUrl, recentAnnouncements } from "@/lib/live";
+import { getFeaturedVideo } from "@/lib/youtube";
 import { DEFAULT_CHURCH_DETAILS, type FundKey } from "@/lib/church-details-data";
 import {
   EnquiriesTable,
@@ -53,7 +59,8 @@ const descriptions: Partial<Record<TabParamsEnum, string>> = {
   [TabParamsEnum.ATTENDANCE]: "Sunday check-ins from the Workers' portal (6:30 to 8:00 AM, within 100 m of the church).",
   [TabParamsEnum.TEAM]: "Who can sign in to this dashboard, and what each person can see and do.",
   [TabParamsEnum.INTEGRATIONS]: "Connections to other services, like the Instagram feed on the home page.",
-  [TabParamsEnum.NOTIFICATIONS]: "Alert the team on WhatsApp or email when a prayer request or new convert comes in.",
+  [TabParamsEnum.NOTIFICATIONS]: "Alert the team on their phones or by email when a prayer request or new convert comes in.",
+  [TabParamsEnum.LIVE]: "When a service starts: share the live link to WhatsApp groups, and alert everyone who turned on live alerts.",
 };
 
 async function renderTab(menu: TabParamsEnum, staff: StaffMember, group?: string, date?: string): Promise<ReactNode> {
@@ -114,9 +121,40 @@ async function renderTab(menu: TabParamsEnum, staff: StaffMember, group?: string
     case TabParamsEnum.INTEGRATIONS:
       return <IntegrationsPanel instagram={await instagramStatus()} />;
     case TabParamsEnum.NOTIFICATIONS:
-      return <NotificationSettingsForm settings={publicSettings(await getNotificationSettings())} providers={providerStatus()} />;
-    default:
-      return <Overview data={await getOverview()} role={staff.role} />;
+      return <NotificationSettingsForm settings={publicSettings(await getNotificationSettings())} providers={await providerStatus()} />;
+    case TabParamsEnum.LIVE: {
+      const [video, recent, counts, settings] = await Promise.all([
+        getFeaturedVideo(),
+        recentAnnouncements(),
+        countByTopic(),
+        getNotificationSettings(),
+      ]);
+      return (
+        <LivePanel
+          video={video}
+          link={liveUrl}
+          recent={recent.map((a) => ({ ...a, createdAt: a.createdAt.toISOString() }))}
+          liveDevices={counts.live}
+          pushReady={pushConfigured()}
+          autoAlert={settings.liveAutoAlert}
+          canChangeAuto={can(staff.role, "manage", "notifications")}
+          now={Date.now()}
+        />
+      );
+    }
+    default: {
+      const topics: PushTopic[] = [
+        ...(can(staff.role, "view", "prayerRequests") ? (["prayer"] as const) : []),
+        ...(can(staff.role, "view", "followUps") ? (["convert"] as const) : []),
+        "live",
+      ];
+      return (
+        <div className="space-y-6">
+          <PhoneAlertsCard vapidPublicKey={vapidPublicKey()} allowed={topics} />
+          <Overview data={await getOverview()} role={staff.role} />
+        </div>
+      );
+    }
   }
 }
 

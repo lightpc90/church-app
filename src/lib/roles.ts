@@ -1,7 +1,7 @@
 // Who can do what in the admin dashboard. Pure module: used by server code (API checks,
 // page rendering) and client components (hiding buttons). Server checks are the real gate.
 
-export const ROLES = ["superadmin", "admin", "pastor", "hod", "workerDesk", "childrenDesk"] as const;
+export const ROLES = ["superadmin", "admin", "pastor", "hod", "workerDesk", "childrenDesk", "media"] as const;
 export type Role = (typeof ROLES)[number];
 
 export const roleLabels: Record<Role, string> = {
@@ -11,15 +11,17 @@ export const roleLabels: Record<Role, string> = {
   hod: "Head of department",
   workerDesk: "Workers' desk",
   childrenDesk: "Children's desk",
+  media: "Media (live)",
 };
 
 export const roleDescriptions: Record<Role, string> = {
   superadmin: "Everything, plus managing the team, notifications and integrations.",
   admin: "Everything on the dashboard, including deleting records. Can't manage the team or notifications.",
-  pastor: "Sees prayer requests, testimonies, follow-ups, messages, registrations, workers and attendance, and can mark them handled. Can't delete.",
+  pastor: "Sends live service alerts, and sees prayer requests, testimonies, follow-ups, messages, registrations, workers and attendance, and can mark them handled. Can't delete.",
   hod: "Sees registrations and the workers in their own department, approves their workers and sees their attendance.",
   workerDesk: "Only the Workers' desk: checks in workers who can't do it themselves, and registers new workers.",
   childrenDesk: "Only the Children's desk: checks children in, and registers new children.",
+  media: "Only the Live tab: shares the live service link on WhatsApp and alerts app users when a service starts.",
 };
 
 export const isRole = (v: unknown): v is Role => typeof v === "string" && (ROLES as readonly string[]).includes(v);
@@ -43,6 +45,7 @@ export type Resource =
   | "deskChildren"
   | "events"
   | "churchDetails"
+  | "live"
   | "users"
   | "team"
   | "notifications"
@@ -70,6 +73,7 @@ const permissions: Record<Role, Partial<Record<Resource, Action[]>>> = {
     deskChildren: ALL,
     events: ALL,
     churchDetails: ALL,
+    live: ALL,
     users: ALL,
     team: ALL,
     notifications: ALL,
@@ -89,6 +93,7 @@ const permissions: Record<Role, Partial<Record<Resource, Action[]>>> = {
     deskChildren: ALL,
     events: ALL,
     churchDetails: ALL,
+    live: ALL,
     users: ALL,
   },
   pastor: {
@@ -104,6 +109,7 @@ const permissions: Record<Role, Partial<Record<Resource, Action[]>>> = {
     attendance: VIEW,
     deskWorkers: PASTORAL,
     deskChildren: PASTORAL,
+    live: ALL,
   },
   hod: {
     overview: VIEW,
@@ -118,6 +124,9 @@ const permissions: Record<Role, Partial<Record<Resource, Action[]>>> = {
   },
   childrenDesk: {
     deskChildren: PASTORAL,
+  },
+  media: {
+    live: ALL,
   },
 };
 

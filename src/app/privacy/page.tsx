@@ -9,7 +9,7 @@ export const metadata = {
 
 // Keep in step with what the site actually does. Items marked "church to confirm" in
 // docs/HANDOFF.md (retention periods, privacy contact) need the pastorate's sign-off.
-const UPDATED = "25 November 2026";
+const UPDATED = "4 December 2026";
 
 const contents = [
   { id: "who-we-are", label: "Who we are" },
@@ -203,9 +203,8 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Alerts:</strong> when a prayer request or new convert comes in, designated members of the pastoral
-          team may receive an email or WhatsApp alert so they can respond quickly. WhatsApp alerts contain your name,
-          phone number and a link to the dashboard, not your prayer request itself, unless the church has chosen to
-          include it.
+          team may receive an email or a phone notification so they can respond quickly. Phone notifications only say
+          that something came in, not your name or request; the details stay on the dashboard.
         </li>
         <li>
           The house fellowship search shows each fellowship&apos;s name, community and the teacher&apos;s and
@@ -235,7 +234,10 @@ export default function PrivacyPage() {
           <strong>Resend</strong>: delivers email alerts to the church team.
         </li>
         <li>
-          <strong>CallMeBot</strong>: delivers WhatsApp alerts to the church team, when that is switched on.
+          <strong>Your browser&apos;s push service</strong> (Google for Chrome and Android, Apple for Safari and
+          iPhone, Mozilla for Firefox): delivers notifications you turn on, such as &quot;we&apos;re live&quot;
+          alerts. We store only the technical address your browser gives us for this, not your name or number, and
+          delete it when you turn alerts off.
         </li>
         <li>
           <strong>Google (YouTube and Google Maps)</strong>: sermon videos and our location map, which load only if

@@ -5,13 +5,25 @@ import Reveal from "@/components/site/Reveal";
 import LiveProgram from "@/components/livestream/LiveProgram";
 import SocialMedia from "@/components/social-media/SocialMedia";
 import VideoPlayer from "./VideoPlayer";
+import LiveAlertButton from "@/components/pwa/LiveAlertButton";
 import { getPlaylistVideos } from "@/lib/youtube";
-import { weeklyServices } from "@/lib/site";
+import { vapidPublicKey } from "@/lib/push";
+import { site, weeklyServices } from "@/lib/site";
 import onlineChurch from "../../../public/images/word-worship-prayer.jpg";
 
 export const metadata = {
   title: "Online Church",
   description: "Watch RCCG Beautiful Gate services live and explore our sermon archive.",
+  // The preview card when the live link is shared on WhatsApp (image: opengraph-image.jpg here).
+  openGraph: {
+    title: "Watch the service live",
+    description: "Join RCCG Beautiful Gate's service live, wherever you are.",
+    url: "/online-church",
+    // A page's openGraph replaces the site-wide one, so these are repeated from the root layout.
+    siteName: site.fullName,
+    type: "website",
+    locale: "en_NG",
+  },
 };
 
 export default async function Page() {
@@ -26,7 +38,7 @@ export default async function Page() {
         description="Join our services live on YouTube, and grow in the Word through our sermon archive."
       />
 
-      <Section tone="ink" className="relative overflow-hidden">
+      <Section id="live" tone="ink" className="relative scroll-mt-20 overflow-hidden">
         <div aria-hidden className="pointer-events-none absolute -right-40 -bottom-40 size-[34rem] rounded-full bg-royal/40 blur-3xl" />
         <Container className="relative grid items-center gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
@@ -50,6 +62,7 @@ export default async function Page() {
                   ))
               )}
             </ul>
+            <LiveAlertButton vapidPublicKey={vapidPublicKey()} invert className="mt-8" />
             <SocialMedia className="mt-8 text-white/80" />
           </div>
           <div className="lg:col-span-8">

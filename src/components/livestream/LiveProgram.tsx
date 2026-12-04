@@ -1,8 +1,12 @@
+import { after } from "next/server";
 import { getFeaturedVideo } from "@/lib/youtube";
+import { autoAnnounce } from "@/lib/live";
 import YouTubeEmbed from "@/components/consent/YouTubeEmbed";
 
 const LiveProgram = async () => {
   const video = await getFeaturedVideo();
+  // First render that sees the stream live alerts members who turned on live alerts (once per service).
+  if (video?.isLive) after(() => autoAnnounce(video));
 
   if (!video) {
     return (

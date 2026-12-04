@@ -18,6 +18,7 @@ import {
   UserCheck,
   Baby,
   Landmark,
+  Radio,
 } from "lucide-react";
 import { TabParamsEnum } from "../enums/Enums";
 import type { Resource } from "@/lib/roles";
@@ -25,6 +26,7 @@ import type { Resource } from "@/lib/roles";
 /** `resource` decides who sees the tab (needs "view"); `superAdmin` tabs are grouped separately. */
 export const AdminTabs: { name: string; param: TabParamsEnum; Icon: typeof LayoutDashboard; resource: Resource; superAdmin?: boolean }[] = [
   { name: "Overview", param: TabParamsEnum.OVERVIEW, Icon: LayoutDashboard, resource: "overview" },
+  { name: "Go live", param: TabParamsEnum.LIVE, Icon: Radio, resource: "live" },
   { name: "Prayer Requests", param: TabParamsEnum.PRAYER_REQUESTS, Icon: HandHeart, resource: "prayerRequests" },
   { name: "Testimonies", param: TabParamsEnum.TESTIMONIES, Icon: Megaphone, resource: "testimonies" },
   { name: "Follow Up", param: TabParamsEnum.FOLLOW_UP, Icon: UserRoundPlus, resource: "followUps" },

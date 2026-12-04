@@ -11,6 +11,7 @@ export enum TabParamsEnum {
   WORKER_DESK = "worker-desk",
   CHILDREN_DESK = "children-desk",
   EVENTS = "events",
+  LIVE = "live",
   CHURCH_DETAILS = "church-details",
   TEAM = "team",
   NOTIFICATIONS = "notifications",

@@ -8,9 +8,10 @@
  *   Failed navigations are redirected to /offline?from=<page> rather than showing the offline page at
  *   the original address: if the address and the page didn't match, Next.js would force a reload,
  *   which fails offline.
+ * - Push alerts ("we're live", and staff alerts): shows the notification; tapping it opens the page.
  * Bump VERSION to clear old caches after big changes.
  */
-const VERSION = "bg-v3";
+const VERSION = "bg-v4";
 const PAGES = `${VERSION}-pages`;
 const ASSETS = `${VERSION}-assets`;
 const IMAGES = `${VERSION}-images`;
@@ -138,4 +139,37 @@ self.addEventListener("fetch", (event) => {
       })
     );
   }
+});
+
+// Push alerts. The payload is JSON: { title, body, url, tag }.
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = { body: event.data ? event.data.text() : "" };
+  }
+  const url = typeof data.url === "string" && data.url.startsWith("/") && !data.url.startsWith("//") ? data.url : "/";
+  event.waitUntil(
+    self.registration.showNotification(data.title || "RCCG Beautiful Gate", {
+      body: data.body || "",
+      icon: "/icons/icon192x192.png",
+      tag: data.tag || undefined,
+      renotify: !!data.tag,
+      data: { url },
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || "/", self.location.origin).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((wins) => {
+      // Reuse an open tab of the site if there is one.
+      const win = wins.find((w) => new URL(w.url).origin === self.location.origin);
+      if (win) return win.focus().then((w) => (w || win).navigate(target)).catch(() => self.clients.openWindow(target));
+      return self.clients.openWindow(target);
+    })
+  );
 });
