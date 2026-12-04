@@ -20,6 +20,7 @@
   --royal: #2b3990;      /* signage blue: links, focus */
   --gold: #c8963e;       /* accent: CTAs on dark, highlights */
   --gold-soft: #f3e6cc;
+  --gold-deep: #86601f;  /* gold for text on light backgrounds (5.3:1 on ivory; plain gold is 2.5:1) */
   --ember: #b3263a;      /* signage red: sparing emphasis, live badge */
   --ivory: #faf7f1;      /* page background */
   --sand: #f2ece1;       /* alt section background */
@@ -63,6 +64,7 @@
   --color-royal: var(--royal);
   --color-gold: var(--gold);
   --color-gold-soft: var(--gold-soft);
+  --color-gold-deep: var(--gold-deep);
   --color-ember: var(--ember);
   --color-ivory: var(--ivory);
   --color-sand: var(--sand);
@@ -153,9 +155,9 @@
 }
 
 @layer components {
-  /* Small uppercase label above section titles */
+  /* Small uppercase label above section titles. Deep gold for light backgrounds; add text-gold on dark. */
   .eyebrow {
-    @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-gold;
+    @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-gold-deep;
   }
   .eyebrow::before {
     content: "";

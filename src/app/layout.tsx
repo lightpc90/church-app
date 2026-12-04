@@ -1,4 +1,3 @@
-import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
@@ -51,29 +50,19 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const details = await getChurchDetails();
   return (
-    <ClerkProvider
-      appearance={{
-        variables: {
-          colorPrimary: "#0f1633",
-          borderRadius: "0.75rem",
-          fontFamily: "var(--font-inter), system-ui, sans-serif",
-        },
-      }}
-    >
-      <html lang="en" data-scroll-behavior="smooth" className={`${inter.variable} ${fraunces.variable}`}>
-        <body className="min-h-dvh">
-          <a
-            href="#main"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-ink focus:shadow-lift"
-          >
-            Skip to content
-          </a>
-          <ChurchDetailsProvider value={details}>
-            <ConditionalLayout>{children}</ConditionalLayout>
-          </ChurchDetailsProvider>
-          <ServiceWorker />
-        </body>
-      </html>
-    </ClerkProvider>
+    <html lang="en" data-scroll-behavior="smooth" className={`${inter.variable} ${fraunces.variable}`}>
+      <body className="min-h-dvh">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-ink focus:shadow-lift"
+        >
+          Skip to content
+        </a>
+        <ChurchDetailsProvider value={details}>
+          <ConditionalLayout>{children}</ConditionalLayout>
+        </ChurchDetailsProvider>
+        <ServiceWorker />
+      </body>
+    </html>
   );
 }

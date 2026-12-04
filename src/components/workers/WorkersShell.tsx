@@ -12,7 +12,7 @@ export default function WorkersShell({ children }: { children: ReactNode }) {
         <Image src={churchFront} alt="" fill priority sizes="50vw" placeholder="blur" className="-z-10 object-cover opacity-60" />
         <div className="absolute inset-0 -z-10 bg-linear-to-t from-ink via-ink/40 to-transparent" />
         <div className="flex h-full flex-col justify-end p-12 text-white">
-          <p className="eyebrow">Workers&apos; portal</p>
+          <p className="eyebrow text-gold">Workers&apos; portal</p>
           <p className="mt-4 max-w-md font-display text-4xl leading-tight">
             “Whatever you do, work heartily, as for the Lord.”
           </p>

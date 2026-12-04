@@ -33,6 +33,8 @@ import SocialMedia from "@/components/social-media/SocialMedia";
 import { directionsUrl, monthlyPrograms, site, weeklyServices } from "@/lib/site";
 import { ChurchWelcomeParagraph } from "@/components/data/Data";
 
+export const metadata = { alternates: { canonical: "/" } };
+
 const slides = [
   { src: churchFront, position: "center 40%" },
   { src: congregation, position: "center 30%" },

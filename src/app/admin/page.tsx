@@ -243,7 +243,7 @@ export default async function AdminDashboard({
         <TabLinks menu={shown.param} role={staff.role} badges={badges} />
         <div className="pl-20 lg:pl-72">
           <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-line bg-ivory/85 px-5 backdrop-blur-xl sm:px-8">
-            <p className="text-xs font-semibold tracking-[0.2em] text-gold uppercase">Admin dashboard</p>
+            <p className="text-xs font-semibold tracking-[0.2em] text-gold-deep uppercase">Admin dashboard</p>
             <UserButton />
           </header>
           <main className="p-5 sm:p-8">

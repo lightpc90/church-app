@@ -52,7 +52,7 @@ export function SectionHeading({
         className
       )}
     >
-      {eyebrow && <p className="eyebrow mb-4">{eyebrow}</p>}
+      {eyebrow && <p className={cn("eyebrow mb-4", invert && "text-gold")}>{eyebrow}</p>}
       <Heading
         className={cn(
           "font-display text-4xl leading-[1.08] font-medium tracking-tight sm:text-5xl",

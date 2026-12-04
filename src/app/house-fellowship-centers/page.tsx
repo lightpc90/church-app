@@ -9,6 +9,7 @@ import { whatsappNumber } from "@/lib/phone";
 import HeaderImage from "../../../public/randomChurchPic.jpg";
 
 export const metadata = {
+  alternates: { canonical: "/house-fellowship-centers" },
   title: "House Fellowship Centers",
   description: "Find a RCCG Beautiful Gate house fellowship near you: type your address to see the closest fellowships and ask to join.",
 };

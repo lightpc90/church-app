@@ -10,6 +10,7 @@ import { directionsUrl } from "@/lib/site";
 import headerImage from "../../../public/headers/contact-us.jpg";
 
 export const metadata = {
+  alternates: { canonical: "/contact-us" },
   title: "Contact Us",
   description: "Get in touch with RCCG Beautiful Gate Parish, Lakowe, or find directions to the church.",
 };

@@ -6,6 +6,7 @@ import { QuickLinks } from "@/components/data/Data";
 import headerImage from "../../../public/images/neo-light.jpg";
 
 export const metadata = {
+  alternates: { canonical: "/groups-and-ministries" },
   title: "Groups & Ministries",
   description: "Find your people: join one of our natural groups or ministries at RCCG Beautiful Gate.",
 };

@@ -10,6 +10,7 @@ import givingImage from "../../../public/headers/offering.png";
 import bankLogo from "../../../public/headers/zenith-logo.jpg";
 
 export const metadata = {
+  alternates: { canonical: "/online-giving" },
   title: "Giving & Partnership",
   description: "Give your tithes, offerings and seeds to RCCG Beautiful Gate Parish by bank transfer.",
 };
@@ -47,7 +48,7 @@ export default async function Page() {
                 “Give, and it will be given to you. A good measure, pressed down, shaken together and running over,
                 will be poured into your lap.”
               </p>
-              <cite className="mt-4 block text-sm font-semibold tracking-[0.18em] text-gold uppercase not-italic">
+              <cite className="mt-4 block text-sm font-semibold tracking-[0.18em] text-gold-deep uppercase not-italic">
                 Luke 6:38
               </cite>
             </blockquote>

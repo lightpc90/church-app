@@ -84,3 +84,18 @@ export function PrivacyNote({ children }: { children: React.ReactNode }) {
     </p>
   );
 }
+
+/**
+ * Spam trap: a field people never see or reach with the keyboard. Bots that fill in every field
+ * fill this one too, and the server quietly drops those submissions (see spamCheck in api.ts).
+ */
+export function BotTrap() {
+  return (
+    <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+      <label>
+        Leave this empty
+        <input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
+      </label>
+    </div>
+  );
+}

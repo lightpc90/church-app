@@ -8,6 +8,7 @@ import churchFront from "../../../public/images/church-front.jpg";
 import congregation from "../../../public/7.jpg";
 
 export const metadata = {
+  alternates: { canonical: "/about-us" },
   title: "About Us",
   description: "RCCG Beautiful Gate Parish is the Lagos Province 114 Headquarters of the Redeemed Christian Church of God in Lakowe, Lagos.",
 };
@@ -100,7 +101,7 @@ export default function Page() {
                   </div>
                   <figcaption className="mt-5">
                     <p className="font-display text-2xl text-ink">{p.name}</p>
-                    {p.role && <p className="mt-1 text-sm font-semibold tracking-[0.18em] text-gold uppercase">{p.role}</p>}
+                    {p.role && <p className="mt-1 text-sm font-semibold tracking-[0.18em] text-gold-deep uppercase">{p.role}</p>}
                   </figcaption>
                 </figure>
               </Reveal>

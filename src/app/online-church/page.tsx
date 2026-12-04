@@ -12,6 +12,7 @@ import { site, weeklyServices } from "@/lib/site";
 import onlineChurch from "../../../public/images/word-worship-prayer.jpg";
 
 export const metadata = {
+  alternates: { canonical: "/online-church" },
   title: "Online Church",
   description: "Watch RCCG Beautiful Gate services live and explore our sermon archive.",
   // The preview card when the live link is shared on WhatsApp (image: opengraph-image.jpg here).

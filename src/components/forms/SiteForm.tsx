@@ -2,7 +2,7 @@
 
 import { Loader2, Send } from "lucide-react";
 import { useFormSubmit } from "./useFormSubmit";
-import { ConsentCheckbox, FieldError, FormMessage, PrivacyNote } from "./FormBits";
+import { BotTrap, ConsentCheckbox, FieldError, FormMessage, PrivacyNote } from "./FormBits";
 import { fieldClass, labelClass } from "./fields";
 import { buttonVariants } from "../site/primitives";
 import { cn } from "@/lib/utils";
@@ -47,6 +47,7 @@ export default function SiteForm({
 
   return (
     <form onSubmit={onSubmit} className={cn("grid gap-5 sm:grid-cols-2", className)}>
+      <BotTrap />
       {fields.map((f) => {
         const props = {
           ...bind(f.name),

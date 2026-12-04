@@ -5,8 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Menu, X, ArrowUpRight } from "lucide-react";
-import { Show, SignInButton } from "@clerk/nextjs";
-import AccountButton from "./AccountButton";
+import NavAccount from "./NavAccount";
 import * as Dropdown from "@radix-ui/react-dropdown-menu";
 import Logo from "./Logo";
 import SocialMedia from "../social-media/SocialMedia";
@@ -113,22 +112,7 @@ export default function Navbar() {
 
           <div className="flex items-center gap-3">
             <div className="hidden items-center sm:flex">
-              <Show when="signed-out">
-                <SignInButton mode="modal">
-                  <button
-                    type="button"
-                    className={cn(
-                      "rounded-full px-3 py-2 text-sm font-medium transition-colors",
-                      solid ? "text-stone hover:text-ink" : "text-white/75 hover:text-white"
-                    )}
-                  >
-                    Sign in
-                  </button>
-                </SignInButton>
-              </Show>
-              <Show when="signed-in">
-                <AccountButton />
-              </Show>
+              <NavAccount className={solid ? "text-stone hover:text-ink" : "text-white/75 hover:text-white"} />
             </div>
             <ButtonLink href="/online-giving" variant="gold" size="sm" className="hidden sm:inline-flex">
               Give
@@ -184,7 +168,7 @@ export default function Navbar() {
                   </li>
                 ))}
               </ul>
-              <p className="eyebrow mt-10 mb-3">Get connected</p>
+              <p className="eyebrow mt-10 mb-3 text-gold">Get connected</p>
               <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2">
                 {connectNav.map((link) => (
                   <li key={link.href}>
@@ -203,16 +187,7 @@ export default function Navbar() {
                   <ButtonLink href="/online-giving" variant="gold" size="lg">
                     Give online
                   </ButtonLink>
-                  <Show when="signed-out">
-                    <SignInButton mode="modal">
-                      <button type="button" className="px-3 py-2 text-white/75 hover:text-white">
-                        Sign in
-                      </button>
-                    </SignInButton>
-                  </Show>
-                  <Show when="signed-in">
-                    <AccountButton />
-                  </Show>
+                  <NavAccount className="text-white/75 hover:text-white" />
                 </div>
                 <SocialMedia className="mt-8 text-white/70" />
               </div>

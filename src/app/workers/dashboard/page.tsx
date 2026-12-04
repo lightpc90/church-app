@@ -101,7 +101,7 @@ export default async function Page() {
       )}
 
       <div className="mt-6">
-        <h2 className="text-xs font-semibold tracking-[0.2em] text-gold uppercase">Last 8 Sundays</h2>
+        <h2 className="text-xs font-semibold tracking-[0.2em] text-gold-deep uppercase">Last 8 Sundays</h2>
         <ul className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-8">
           {sundays
             .slice()

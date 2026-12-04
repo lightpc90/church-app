@@ -6,6 +6,7 @@ import NewConvertForm from "@/components/UILayouts/New-convert-form";
 import salvationImage from "../../../public/images/salvation.jpg";
 
 export const metadata = {
+  alternates: { canonical: "/how-can-i-be-saved" },
   title: "How Can I Be Saved?",
   description: "Salvation is God's gift of grace to all who seek Him. Discover how to begin a relationship with Jesus.",
 };

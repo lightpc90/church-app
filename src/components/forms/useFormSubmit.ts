@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent, FormEvent, useCallback, useState } from "react";
+import { ChangeEvent, FormEvent, useCallback, useEffect, useRef, useState } from "react";
 
 export type SubmitStatus = "idle" | "submitting" | "success" | "error";
 
@@ -11,6 +11,8 @@ type FieldErrors<T> = Partial<Record<keyof T, string[]>>;
  * - always clears the submitting state (the old forms got stuck on failure)
  * - surfaces server validation errors per field
  * - catches network errors
+ * - sends the spam-guard fields the API checks: `website` (the hidden <BotTrap /> field, if the
+ *   form renders one) and `_t` (ms the form was open)
  */
 export function useFormSubmit<T extends Record<string, string>>(
   url: string,
@@ -22,6 +24,10 @@ export function useFormSubmit<T extends Record<string, string>>(
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors<T>>({});
   const { onSuccess } = options;
+  const openedAt = useRef(0);
+  useEffect(() => {
+    openedAt.current = Date.now();
+  }, []);
 
   const bind = useCallback(
     (name: keyof T) => ({
@@ -39,6 +45,9 @@ export function useFormSubmit<T extends Record<string, string>>(
   const onSubmit = useCallback(
     async (e?: FormEvent) => {
       e?.preventDefault();
+      const form = e?.currentTarget instanceof HTMLFormElement ? e.currentTarget : null;
+      const trap = form?.elements.namedItem("website");
+      const website = trap instanceof HTMLInputElement ? trap.value : "";
       setStatus("submitting");
       setError(null);
       setFieldErrors({});
@@ -46,7 +55,7 @@ export function useFormSubmit<T extends Record<string, string>>(
         const res = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(values),
+          body: JSON.stringify({ ...values, website, _t: Date.now() - openedAt.current }),
         });
         const body = await res.json().catch(() => null);
         if (!res.ok || !body?.success) {
@@ -54,6 +63,7 @@ export function useFormSubmit<T extends Record<string, string>>(
           throw new Error(body?.error ?? "Something went wrong. Please try again.");
         }
         setValues(initialValues);
+        openedAt.current = Date.now();
         setStatus("success");
         onSuccess?.();
       } catch (err) {

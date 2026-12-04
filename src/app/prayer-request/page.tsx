@@ -5,6 +5,7 @@ import PrayerRequestForm from "@/components/UILayouts/PrayerRequestForm";
 import prayerImage from "../../../public/headers/testimony.jpg";
 
 export const metadata = {
+  alternates: { canonical: "/prayer-request" },
   title: "Prayer Request",
   description: "Share your prayer request with RCCG Beautiful Gate. Our pastors and prayer team would love to pray with you.",
 };

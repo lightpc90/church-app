@@ -27,7 +27,7 @@ export default function LegalPage({
         <div className="mt-8 text-lg leading-relaxed text-stone">{intro}</div>
 
         <nav aria-label="On this page" className="mt-10 rounded-3xl border border-line bg-white p-6">
-          <p className="text-xs font-semibold tracking-[0.2em] text-gold uppercase">On this page</p>
+          <p className="text-xs font-semibold tracking-[0.2em] text-gold-deep uppercase">On this page</p>
           <ol className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
             {contents.map((c, i) => (
               <li key={c.id}>
