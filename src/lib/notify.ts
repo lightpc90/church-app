@@ -2,42 +2,34 @@ import "server-only";
 import type { FollowUp, NotificationSettings, PrayerRequest } from "@prisma/client";
 import prisma from "./prisma";
 import { site } from "./site";
-import { whatsappNumber } from "./phone";
+import { envRoles } from "./auth";
+import { can, isRole, type Resource } from "./roles";
 import { emailConfigured, envEmails, sendNotification } from "./email";
+import { countByTopic, pushConfigured, pushTo, type PushMessage } from "./push";
 
 /**
  * Team alerts for new prayer requests and new converts.
  *
- * WhatsApp, free (default): CallMeBot. The owner of each receiving number messages the CallMeBot
- * bot once ("I allow callmebot to send me messages") and gets an API key, which a super admin
- * saves next to that number on the Notifications tab. No server setup needed.
- * See https://www.callmebot.com/blog/free-api-whatsapp-messages/
- *
- * WhatsApp, paid fallback (used for a number without a CallMeBot key): Twilio, via
- * TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_WHATSAPP_FROM. Outside a 24-hour reply window
- * WhatsApp needs a Meta-approved template: TWILIO_PRAYER_TEMPLATE_SID / TWILIO_CONVERT_TEMPLATE_SID
- * with variables {{1}} name, {{2}} phone, {{3}} prayer request or address.
+ * Phone alerts (free): Web Push to staff devices that turned alerts on (Overview tab, "Alerts on
+ * this phone"). See push.ts for the server keys. The alert says what came in, not the person's
+ * details: the dashboard link opens the record.
  *
  * Email goes through Resend (see email.ts): RESEND_API_KEY + NOTIFY_EMAIL_FROM. Default recipients come
  * from NOTIFY_PRAYER_EMAILS / NOTIFY_CONVERT_EMAILS; addresses a super admin saves on the
  * Notifications tab replace them. Each event is sent with an idempotency key, so it's emailed once.
  *
- * What gets sent, and to whom, is set by super admins on the Notifications tab.
+ * Super admins switch each channel on or off on the Notifications tab.
  */
 
 export type Kind = "prayer" | "convert";
-export type Channel = "whatsapp" | "email";
+export type Channel = "push" | "email";
 type Result = { ok: true } | { ok: false; error: string };
 
 const DEFAULTS: Omit<NotificationSettings, "id" | "updatedAt"> = {
   key: "default",
-  whatsappEnabled: false,
   emailEnabled: false,
-  prayerWhatsapp: null,
-  convertWhatsapp: null,
-  prayerWhatsappKey: null,
-  convertWhatsappKey: null,
-  prayerTextOnWhatsapp: false,
+  pushEnabled: true,
+  liveAutoAlert: true,
   prayerEmails: [],
   convertEmails: [],
   lastError: null,
@@ -63,94 +55,49 @@ function emailRecipients(kind: Kind, s: { prayerEmails: string[]; convertEmails:
 }
 
 type StoredSettings = Awaited<ReturnType<typeof getNotificationSettings>>;
-// Kept for sendOne's parameter type.
-type SettingsView = StoredSettings;
 
-/** What the Notifications tab gets: API keys replaced by "is one saved?". */
-export function publicSettings(s: StoredSettings) {
-  const { prayerWhatsappKey, convertWhatsappKey, ...rest } = s;
-  return { ...rest, hasPrayerKey: !!prayerWhatsappKey, hasConvertKey: !!convertWhatsappKey };
-}
+export const publicSettings = (s: StoredSettings) => s;
+export type PublicSettings = StoredSettings;
 
-export type PublicSettings = ReturnType<typeof publicSettings>;
-
-export function providerStatus() {
+export async function providerStatus() {
   return {
-    twilio: !!(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_WHATSAPP_FROM),
-    whatsappTemplates: {
-      prayer: !!process.env.TWILIO_PRAYER_TEMPLATE_SID,
-      convert: !!process.env.TWILIO_CONVERT_TEMPLATE_SID,
-    },
+    push: pushConfigured(),
+    pushDevices: await countByTopic().catch(() => ({ live: 0, prayer: 0, convert: 0 })),
     email: emailConfigured(),
     emailDefaults: envDefaults(),
   };
 }
 
-export type ProviderStatus = ReturnType<typeof providerStatus>;
+export type ProviderStatus = Awaited<ReturnType<typeof providerStatus>>;
 
-/** E.164 with "+", e.g. 0812 345 6789 → +2348123456789 */
-export const toE164 = (phone: string) => `+${whatsappNumber(phone)}`;
+const STAFF_RESOURCE: Record<Kind, Resource> = { prayer: "prayerRequests", convert: "followUps" };
 
-async function errorText(res: Response) {
-  const body = await res.json().catch(() => null);
-  return `${res.status} ${body?.message ?? body?.error?.message ?? body?.name ?? res.statusText}`.trim();
-}
-
-async function sendCallMeBot(to: string, apikey: string, text: string): Promise<Result> {
-  const url = new URL("https://api.callmebot.com/whatsapp.php");
-  url.search = new URLSearchParams({ phone: toE164(to), text, apikey }).toString();
-  try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(15_000) });
-    // Errors (e.g. a wrong API key) can come back as a 200 with an explanation in the body.
-    const body = (await res.text()).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-    if (!res.ok || /error|invalid|not (allowed|activated)|blocked/i.test(body)) {
-      return { ok: false, error: `WhatsApp (CallMeBot): ${res.status} ${body.slice(0, 160)}`.trim() };
-    }
-    return { ok: true };
-  } catch (e) {
-    return { ok: false, error: `WhatsApp (CallMeBot): ${e instanceof Error ? e.message : "request failed"}` };
-  }
-}
-
-async function sendTwilio(to: string, body: string, template?: { sid: string; vars: Record<string, string> }): Promise<Result> {
-  const sid = process.env.TWILIO_ACCOUNT_SID;
-  const token = process.env.TWILIO_AUTH_TOKEN;
-  const from = process.env.TWILIO_WHATSAPP_FROM;
-  if (!sid || !token || !from) {
-    return { ok: false, error: "No CallMeBot key is saved for this number (and paid Twilio isn't set up)" };
-  }
-
-  const form = new URLSearchParams({ From: `whatsapp:${toE164(from)}`, To: `whatsapp:${toE164(to)}` });
-  if (template) {
-    form.set("ContentSid", template.sid);
-    form.set("ContentVariables", JSON.stringify(template.vars));
-  } else {
-    form.set("Body", body);
-  }
-  try {
-    const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${sid}/Messages.json`, {
-      method: "POST",
-      headers: { Authorization: `Basic ${Buffer.from(`${sid}:${token}`).toString("base64")}` },
-      body: form,
-      signal: AbortSignal.timeout(10_000),
-    });
-    return res.ok ? { ok: true } : { ok: false, error: `WhatsApp: ${await errorText(res)}` };
-  } catch (e) {
-    return { ok: false, error: `WhatsApp: ${e instanceof Error ? e.message : "request failed"}` };
-  }
+/**
+ * Staff devices for an alert, limited to people who still have a role that can see it (from the
+ * env lists or the Team tab), so removing someone from the team stops their alerts.
+ */
+async function staffTargets(kind: Kind) {
+  const subs = await prisma.pushSubscription.findMany({
+    where: { topics: { has: kind }, staffEmail: { not: null } },
+    select: { id: true, endpoint: true, p256dh: true, auth: true, staffEmail: true },
+  });
+  if (!subs.length) return [];
+  const resource = STAFF_RESOURCE[kind];
+  const allowed = new Set(envRoles().filter((r) => can(r.role, "view", resource)).map((r) => r.email));
+  const members = await prisma.teamMember.findMany({ where: { email: { in: subs.map((s) => s.staffEmail!) } } });
+  for (const m of members) if (isRole(m.role) && can(m.role, "view", resource)) allowed.add(m.email.toLowerCase());
+  return subs.filter((s) => allowed.has(s.staffEmail!.toLowerCase()));
 }
 
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
-/** `whatsappText` is what goes over WhatsApp, when it should differ from the email text. */
-/** `eventKey` identifies the event for idempotency, e.g. "prayer-request/<id>". */
-type Message = { eventKey: string; subject: string; text: string; whatsappText?: string; vars: Record<string, string> };
+/** `eventKey` identifies the event for idempotency, e.g. "prayer-request/<id>". `push` is the phone alert. */
+type Message = { eventKey: string; subject: string; text: string; push: PushMessage };
 
 function prayerMessage(r: Pick<PrayerRequest, "id" | "fullname" | "phone" | "prayerRequest">): Message {
-  const link = `Open the dashboard: ${site.url}/admin?menu=prayer-requests`;
   return {
     eventKey: `prayer-request/${r.id}`,
-    whatsappText: ["🙏 New prayer request", `Name: ${r.fullname}`, `Phone: ${r.phone}`, "", link].join("\n"),
+    push: { title: "🙏 New prayer request", body: "Tap to open it on the dashboard.", url: "/admin?menu=prayer-requests", tag: `prayer-${r.id}` },
     subject: `New prayer request from ${r.fullname}`,
     text: [
       "🙏 New prayer request",
@@ -161,13 +108,13 @@ function prayerMessage(r: Pick<PrayerRequest, "id" | "fullname" | "phone" | "pra
       "",
       `Open the dashboard: ${site.url}/admin?menu=prayer-requests`,
     ].join("\n"),
-    vars: { "1": r.fullname, "2": r.phone, "3": clip(r.prayerRequest, 900) },
   };
 }
 
 function convertMessage(r: Pick<FollowUp, "id" | "name" | "phone" | "address">): Message {
   return {
     eventKey: `new-convert/${r.id}`,
+    push: { title: "✝️ New convert to follow up", body: "Tap to open the follow-up list.", url: "/admin?menu=follow-up", tag: `convert-${r.id}` },
     subject: `New convert to follow up: ${r.name}`,
     text: [
       "✝️ New convert to follow up",
@@ -177,7 +124,6 @@ function convertMessage(r: Pick<FollowUp, "id" | "name" | "phone" | "address">):
       "",
       `Open the dashboard: ${site.url}/admin?menu=follow-up`,
     ].join("\n"),
-    vars: { "1": r.name, "2": r.phone, "3": r.address },
   };
 }
 
@@ -185,6 +131,12 @@ function joinMessage(r: { id: string; fullname: string; phone: string; fellowshi
   const where = r.community ? `${r.fellowshipName} (${r.community})` : r.fellowshipName;
   return {
     eventKey: `fellowship-join/${r.id}`,
+    push: {
+      title: "🏠 House fellowship join request",
+      body: `Someone wants to join ${r.fellowshipName}. Tap to open.`,
+      url: "/admin?menu=house-fellowship-centers",
+      tag: `join-${r.id}`,
+    },
     subject: `${r.fullname} wants to join ${r.fellowshipName} house fellowship`,
     text: [
       "🏠 House fellowship join request",
@@ -194,7 +146,6 @@ function joinMessage(r: { id: string; fullname: string; phone: string; fellowshi
       "",
       `Open the dashboard: ${site.url}/admin?menu=house-fellowship-centers`,
     ].join("\n"),
-    vars: { "1": r.fullname, "2": r.phone, "3": `Wants to join ${where} house fellowship` },
   };
 }
 
@@ -205,16 +156,14 @@ const sample = {
 };
 
 /** Sends one channel for one kind. Ignores the on/off switch (used for "Send test"). */
-export async function sendOne(kind: Kind, channel: Channel, message: Message, settings?: SettingsView): Promise<Result> {
+export async function sendOne(kind: Kind, channel: Channel, message: Message, settings?: StoredSettings): Promise<Result> {
   const s = settings ?? (await getNotificationSettings());
-  if (channel === "whatsapp") {
-    const to = kind === "prayer" ? s.prayerWhatsapp : s.convertWhatsapp;
-    if (!to) return { ok: false, error: "No WhatsApp number is set for this alert" };
-    const text = kind === "prayer" && s.prayerTextOnWhatsapp ? message.text : (message.whatsappText ?? message.text);
-    const key = kind === "prayer" ? s.prayerWhatsappKey : s.convertWhatsappKey;
-    if (key) return sendCallMeBot(to, key, text);
-    const sid = kind === "prayer" ? process.env.TWILIO_PRAYER_TEMPLATE_SID : process.env.TWILIO_CONVERT_TEMPLATE_SID;
-    return sendTwilio(to, text, sid ? { sid, vars: message.vars } : undefined);
+  if (channel === "push") {
+    if (!pushConfigured()) return { ok: false, error: "Phone alerts aren't set up on the server (VAPID keys)" };
+    const targets = await staffTargets(kind);
+    if (!targets.length) return { ok: true }; // nobody has turned them on yet
+    const r = await pushTo(targets, message.push, 24 * 3600);
+    return r.errors.length && !r.sent ? { ok: false, error: `Phone alerts: ${r.errors.join("; ")}` } : { ok: true };
   }
   const to = emailRecipients(kind, s);
   if (!to.length) return { ok: false, error: "No email recipients are set for this alert" };
@@ -228,14 +177,12 @@ export async function sendOne(kind: Kind, channel: Channel, message: Message, se
   return sent.ok ? { ok: true } : { ok: false, error: sent.error };
 }
 
-export const sendTest = (kind: Kind, channel: Channel) => sendOne(kind, channel, sample[kind]());
+export const sendTest = (kind: Kind) => sendOne(kind, "email", sample[kind]());
 
 async function dispatch(kind: Kind, message: Message) {
   const s = await getNotificationSettings();
   const jobs: Promise<Result>[] = [];
-  if (s.whatsappEnabled && (kind === "prayer" ? s.prayerWhatsapp : s.convertWhatsapp)) {
-    jobs.push(sendOne(kind, "whatsapp", message, s));
-  }
+  if (s.pushEnabled) jobs.push(sendOne(kind, "push", message, s));
   if (s.emailEnabled && emailRecipients(kind, s).length) {
     jobs.push(sendOne(kind, "email", message, s));
   }
@@ -249,7 +196,7 @@ async function dispatch(kind: Kind, message: Message) {
       .upsert({
         where: { key: "default" },
         update: failure,
-        create: { key: "default", emailEnabled: s.emailEnabled, whatsappEnabled: s.whatsappEnabled, ...failure },
+        create: { key: "default", emailEnabled: s.emailEnabled, pushEnabled: s.pushEnabled, liveAutoAlert: s.liveAutoAlert, ...failure },
       })
       .catch(() => {});
   }

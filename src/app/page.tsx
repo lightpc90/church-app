@@ -23,6 +23,8 @@ import HeroSlideshow from "@/components/home/HeroSlideshow";
 import { ButtonLink, Container, IconBadge, Section, SectionHeading } from "@/components/site/primitives";
 import Reveal from "@/components/site/Reveal";
 import LiveProgram from "@/components/livestream/LiveProgram";
+import LiveAlertButton from "@/components/pwa/LiveAlertButton";
+import { vapidPublicKey } from "@/lib/push";
 import InstagramFeed from "@/components/instagramFeed/InstagramFeed";
 import InstagramProfile from "@/components/instagramFeed/InstagramProfile";
 import MapComponent from "@/components/map/GoogleMap";
@@ -290,6 +292,7 @@ export default function Home() {
               <p className="text-sm font-semibold text-stone">Follow along</p>
               <SocialMedia className="mt-3 text-ink" showHandle />
             </div>
+            <LiveAlertButton vapidPublicKey={vapidPublicKey()} className="mt-8" />
           </Reveal>
           <Reveal delay={0.1} className="lg:col-span-8">
             <div className="overflow-hidden rounded-[2rem] bg-ink p-2 shadow-lift sm:p-3">

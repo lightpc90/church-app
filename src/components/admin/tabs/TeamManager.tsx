@@ -19,6 +19,7 @@ const roleTone: Record<Role, string> = {
   hod: "bg-emerald-50 text-emerald-800",
   workerDesk: "bg-sand text-ink",
   childrenDesk: "bg-sky-50 text-sky-800",
+  media: "bg-red-50 text-red-800",
 };
 
 function RoleBadge({ role }: { role: string }) {

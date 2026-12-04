@@ -240,33 +240,62 @@ model TeamMember {
 
 // Single row (key = "default"), edited by super admins on the Notifications tab.
 model NotificationSettings {
-  id                   String    @id @default(auto()) @map("_id") @db.ObjectId
-  key                  String    @unique @default("default")
-  whatsappEnabled      Boolean   @default(false)
-  emailEnabled         Boolean   @default(false)
-  prayerWhatsapp       String? // number that gets new prayer requests on WhatsApp
-  convertWhatsapp      String? // number that gets new converts on WhatsApp
-  // CallMeBot (free) API keys, one per receiving number; never sent to the browser
-  prayerWhatsappKey    String?
-  convertWhatsappKey   String?
-  // Prayer text goes through a third party on WhatsApp, so it's opt-in
-  prayerTextOnWhatsapp Boolean   @default(false)
-  prayerEmails         String[]
-  convertEmails        String[]
-  lastError            String?
-  lastErrorAt          DateTime?
-  updatedBy            String?
-  updatedAt            DateTime  @updatedAt
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  key           String    @unique @default("default")
+  emailEnabled  Boolean   @default(false)
+  // Phone alerts through the installed web app (web push) to staff devices that turned them on
+  pushEnabled   Boolean   @default(true)
+  // Alert members' devices automatically when the YouTube stream goes live
+  liveAutoAlert Boolean   @default(true)
+  prayerEmails  String[]
+  convertEmails String[]
+  lastError     String?
+  lastErrorAt   DateTime?
+  updatedBy     String?
+  updatedAt     DateTime  @updatedAt
+}
+
+// A browser or installed app that accepted notifications. topics: "live" (members), and for staff
+// "prayer" / "convert". Staff devices keep the email they signed in with, so removing someone from
+// the team stops their alerts.
+model PushSubscription {
+  id         String    @id @default(auto()) @map("_id") @db.ObjectId
+  endpoint   String    @unique
+  p256dh     String
+  auth       String
+  topics     String[]
+  staffEmail String?
+  userAgent  String?
+  createdAt  DateTime  @default(now())
+  lastSentAt DateTime?
+
+  @@index([topics])
+  @@index([staffEmail])
+}
+
+// One per "we're live" alert, so a service is announced once. key: the YouTube video id, or
+// "manual-<time>" when sent from the dashboard before YouTube shows the stream as live.
+model LiveAnnouncement {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  key       String   @unique
+  videoId   String?
+  title     String
+  source    String // "auto" | "dashboard"
+  sentBy    String?
+  devices   Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
 }
 
 // Children's check-in, marked by the children's desk. One record per child per day (Lagos date).
 model ChildAttendance {
-  id       String   @id @default(auto()) @map("_id") @db.ObjectId
-  childId  String   @db.ObjectId
-  child    Child    @relation(fields: [childId], references: [id], onDelete: Cascade)
-  date     String // "YYYY-MM-DD", Lagos
-  markedBy String?
-  markedAt DateTime @default(now())
+  id           String    @id @default(auto()) @map("_id") @db.ObjectId
+  childId      String    @db.ObjectId
+  child        Child     @relation(fields: [childId], references: [id], onDelete: Cascade)
+  date         String // "YYYY-MM-DD", Lagos
+  markedBy     String?
+  markedAt     DateTime  @default(now())
   // Set when the child is collected. Optional fields: no db push needed on MongoDB.
   checkedOutAt DateTime?
   checkedOutBy String?

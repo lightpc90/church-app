@@ -2,14 +2,13 @@
 
 import { useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, CheckCircle2, Loader2, Mail, MessageCircle, Send, X } from "lucide-react";
+import { AlertTriangle, BellRing, Loader2, Mail, Send, X } from "lucide-react";
 import type { ProviderStatus, PublicSettings } from "@/lib/notify";
 import { cn } from "@/lib/utils";
 import { AdminPanel } from "../AdminCard";
 import { formatDateTime } from "../table/cells";
 
 type Kind = "prayer" | "convert";
-type Channel = "whatsapp" | "email";
 
 const input =
   "h-10 w-full rounded-xl border border-line bg-white px-3 text-sm text-ink outline-hidden transition focus:border-royal focus:ring-4 focus:ring-royal/10";
@@ -59,17 +58,17 @@ const splitEmails = (v: string) =>
     .map((e) => e.trim())
     .filter(Boolean);
 
-function TestButton({ kind, channel, disabled }: { kind: Kind; channel: Channel; disabled?: boolean }) {
+function TestButton({ kind, disabled }: { kind: Kind; disabled?: boolean }) {
   const [state, setState] = useState<{ busy?: boolean; ok?: boolean; msg?: string }>({});
   async function run() {
     setState({ busy: true });
     const res = await fetch("/api/admin/notifications/test", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ kind, channel }),
+      body: JSON.stringify({ kind }),
     });
     const json = await res.json().catch(() => null);
-    setState(json?.success ? { ok: true, msg: "Sent. Check the phone or inbox." } : { ok: false, msg: json?.error ?? "Failed" });
+    setState(json?.success ? { ok: true, msg: "Sent. Check the inbox." } : { ok: false, msg: json?.error ?? "Failed" });
   }
   return (
     <div className="text-xs">
@@ -80,7 +79,7 @@ function TestButton({ kind, channel, disabled }: { kind: Kind; channel: Channel;
         className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-white px-3 font-semibold text-ink transition hover:border-royal hover:text-royal disabled:opacity-50"
       >
         {state.busy ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : <Send className="size-3.5" aria-hidden />}
-        Send test {channel === "whatsapp" ? "WhatsApp" : "email"}
+        Send test email
       </button>
       {state.msg && (
         <p role="status" className={cn("mt-1", state.ok ? "text-emerald-700" : "text-ember")}>
@@ -91,33 +90,27 @@ function TestButton({ kind, channel, disabled }: { kind: Kind; channel: Channel;
   );
 }
 
-type Recipients = { number: string; key: string; removeKey: boolean; emails: string };
-
 function RecipientCard({
   kind,
   title,
   description,
   value,
   onChange,
-  hasKey,
-  savedNumber,
   dirty,
   defaultEmails,
-  children,
+  devices,
 }: {
   kind: Kind;
   title: string;
   description: string;
-  value: Recipients;
-  onChange: (v: Recipients) => void;
-  hasKey: boolean;
-  savedNumber: string | null;
+  value: string;
+  onChange: (v: string) => void;
   dirty: boolean;
   /** Server default recipients (env), used while no list is saved here */
   defaultEmails: string[];
-  children?: ReactNode;
+  /** Staff phones with this alert turned on */
+  devices: number;
 }) {
-  const keySaved = hasKey && !value.removeKey;
   return (
     <AdminPanel className="space-y-5">
       <div>
@@ -125,56 +118,12 @@ function RecipientCard({
         <p className="mt-1 text-sm text-stone">{description}</p>
       </div>
 
-      <fieldset className="space-y-3">
-        <legend className="flex items-center gap-2 text-sm font-semibold text-ink">
-          <MessageCircle className="size-4 text-stone" aria-hidden /> WhatsApp
-        </legend>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="space-y-1 text-sm text-ink">
-            Number that receives the alert
-            <input
-              type="tel"
-              inputMode="tel"
-              value={value.number}
-              onChange={(e) => onChange({ ...value, number: e.target.value })}
-              placeholder="0812 345 6789"
-              className={input}
-            />
-          </label>
-          <label className="space-y-1 text-sm text-ink">
-            CallMeBot API key for that number
-            <input
-              value={value.key}
-              onChange={(e) => onChange({ ...value, key: e.target.value, removeKey: false })}
-              placeholder={keySaved ? "Saved. Type a new one to replace it" : "e.g. 123456"}
-              autoComplete="off"
-              className={input}
-            />
-          </label>
-        </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-stone">
-          {keySaved ? (
-            <>
-              <span className="inline-flex items-center gap-1 text-emerald-700">
-                <CheckCircle2 className="size-3.5" aria-hidden /> Key saved
-              </span>
-              <button
-                type="button"
-                onClick={() => onChange({ ...value, key: "", removeKey: true })}
-                className="font-semibold text-stone underline-offset-2 hover:text-ember hover:underline"
-              >
-                Remove key
-              </button>
-            </>
-          ) : value.removeKey ? (
-            <span>Key will be removed when you save.</span>
-          ) : (
-            <span>No key saved yet: see “Getting a free WhatsApp key” below.</span>
-          )}
-        </div>
-        {children}
-        <TestButton kind={kind} channel="whatsapp" disabled={dirty || !savedNumber} />
-      </fieldset>
+      <p className="flex items-center gap-2 text-sm text-ink">
+        <BellRing className="size-4 text-stone" aria-hidden />
+        <span>
+          <span className="font-semibold">Phone alerts:</span> {devices === 0 ? "no phones yet" : devices === 1 ? "1 phone" : `${devices} phones`}
+        </span>
+      </p>
 
       <fieldset className="space-y-3 border-t border-line pt-5">
         <legend className="sr-only">Email</legend>
@@ -185,18 +134,18 @@ function RecipientCard({
           Email addresses that receive the alert <span className="text-stone">(separate with commas)</span>
           <textarea
             rows={2}
-            value={value.emails}
-            onChange={(e) => onChange({ ...value, emails: e.target.value })}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
             placeholder={defaultEmails.length ? defaultEmails.join(", ") : "pastor@example.com, prayer.team@example.com"}
             className={cn(input, "h-auto py-2")}
           />
         </label>
-        {defaultEmails.length > 0 && !value.emails.trim() && (
+        {defaultEmails.length > 0 && !value.trim() && (
           <p className="text-xs text-stone">
             Using the server&apos;s default list (shown above in grey). Type addresses to use your own list instead.
           </p>
         )}
-        <TestButton kind={kind} channel="email" disabled={dirty} />
+        <TestButton kind={kind} disabled={dirty} />
       </fieldset>
     </AdminPanel>
   );
@@ -211,11 +160,10 @@ export default function NotificationSettingsForm({
 }) {
   const router = useRouter();
   const initial = {
-    whatsappEnabled: s.whatsappEnabled,
+    pushEnabled: s.pushEnabled,
     emailEnabled: s.emailEnabled,
-    prayerTextOnWhatsapp: s.prayerTextOnWhatsapp,
-    prayer: { number: s.prayerWhatsapp ?? "", key: "", removeKey: false, emails: s.prayerEmails.join(", ") },
-    convert: { number: s.convertWhatsapp ?? "", key: "", removeKey: false, emails: s.convertEmails.join(", ") },
+    prayer: s.prayerEmails.join(", "),
+    convert: s.convertEmails.join(", "),
   };
   const [form, setForm] = useState(initial);
   const [saving, setSaving] = useState(false);
@@ -227,17 +175,11 @@ export default function NotificationSettingsForm({
   async function save() {
     setSaving(true);
     setResult(null);
-    const keyField = (r: Recipients) => (r.removeKey ? "" : r.key.trim() || undefined);
     const body = {
-      whatsappEnabled: form.whatsappEnabled,
+      pushEnabled: form.pushEnabled,
       emailEnabled: form.emailEnabled,
-      prayerTextOnWhatsapp: form.prayerTextOnWhatsapp,
-      prayerWhatsapp: form.prayer.number.trim(),
-      convertWhatsapp: form.convert.number.trim(),
-      prayerWhatsappKey: keyField(form.prayer),
-      convertWhatsappKey: keyField(form.convert),
-      prayerEmails: splitEmails(form.prayer.emails),
-      convertEmails: splitEmails(form.convert.emails),
+      prayerEmails: splitEmails(form.prayer),
+      convertEmails: splitEmails(form.convert),
     };
     try {
       const res = await fetch("/api/admin/notifications", {
@@ -292,11 +234,17 @@ export default function NotificationSettingsForm({
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Switch
-          checked={form.whatsappEnabled}
-          onChange={(v) => set("whatsappEnabled", v)}
-          label="WhatsApp alerts"
-          icon={<MessageCircle className="size-5" aria-hidden />}
-          description={form.whatsappEnabled ? "On: alerts go to the WhatsApp numbers below." : "Off: no WhatsApp messages are sent."}
+          checked={form.pushEnabled}
+          onChange={(v) => set("pushEnabled", v)}
+          label="Phone alerts"
+          icon={<BellRing className="size-5" aria-hidden />}
+          description={
+            providers.push
+              ? form.pushEnabled
+                ? "On: alerts go to team phones that turned them on (Overview tab)."
+                : "Off: no phone alerts are sent."
+              : "Phone alerts aren't set up on the server yet (VAPID keys)."
+          }
         />
         <Switch
           checked={form.emailEnabled}
@@ -320,67 +268,38 @@ export default function NotificationSettingsForm({
           description="Who is alerted when someone submits the prayer request form."
           value={form.prayer}
           onChange={(v) => set("prayer", v)}
-          hasKey={s.hasPrayerKey}
-          savedNumber={s.prayerWhatsapp}
           dirty={dirty}
           defaultEmails={providers.emailDefaults.prayer}
-        >
-          <label className="flex items-start gap-2.5 text-sm text-ink">
-            <input
-              type="checkbox"
-              checked={form.prayerTextOnWhatsapp}
-              onChange={(e) => set("prayerTextOnWhatsapp", e.target.checked)}
-              className="mt-1 size-4 accent-ink"
-            />
-            <span>
-              Include the prayer request itself in the WhatsApp message
-              <span className="block text-xs text-stone">
-                Off by default: the message then has the name, phone and a dashboard link. The free WhatsApp service
-                passes messages through a third party (CallMeBot), and prayer requests are confidential.
-              </span>
-            </span>
-          </label>
-        </RecipientCard>
+          devices={providers.pushDevices.prayer}
+        />
         <RecipientCard
           kind="convert"
-          title="New converts"
-          description="Who is alerted when someone fills in “How can I be saved?”, so they can be followed up quickly."
+          title="New converts and fellowship requests"
+          description="Who is alerted when someone fills in “How can I be saved?” or asks to join a house fellowship."
           value={form.convert}
           onChange={(v) => set("convert", v)}
-          hasKey={s.hasConvertKey}
-          savedNumber={s.convertWhatsapp}
           dirty={dirty}
           defaultEmails={providers.emailDefaults.convert}
+          devices={providers.pushDevices.convert}
         />
       </div>
 
       <AdminPanel>
-        <h2 className="font-display text-xl font-medium text-ink">Getting a free WhatsApp key</h2>
+        <h2 className="font-display text-xl font-medium text-ink">Getting phone alerts</h2>
         <p className="mt-1 text-sm text-stone">
-          WhatsApp alerts use CallMeBot, which is free. Each phone that receives alerts does this once:
+          Free, and nothing to sign up for. Each team member who should get alerts does this once, on their own phone:
         </p>
         <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm text-ink">
           <li>
-            Open{" "}
-            <a
-              href="https://www.callmebot.com/blog/free-api-whatsapp-messages/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-royal hover:underline"
-            >
-              CallMeBot&apos;s WhatsApp page
-            </a>{" "}
-            and save the bot&apos;s phone number shown there to your contacts.
+            iPhone: open the site in Safari, tap Share, then <strong>Add to Home Screen</strong>, and open it from there.
+            Android: Chrome works as it is (installing the app is optional).
           </li>
-          <li>
-            On WhatsApp, send it: <code className="rounded bg-sand px-1.5 py-0.5">I allow callmebot to send me messages</code>
-          </li>
-          <li>It replies with your API key. Enter the number and key above, save, then press “Send test WhatsApp”.</li>
+          <li>Sign in, open the dashboard&apos;s Overview tab and turn on <strong>Alerts on this phone</strong>.</li>
+          <li>Allow notifications when the phone asks, then press “Send a test”.</li>
         </ol>
         <p className="mt-3 text-xs text-stone">
-          CallMeBot is a free service for personal alerts, so it can be slow or occasionally full. Keep email alerts on
-          as a backup.
-          {providers.twilio && " Paid Twilio WhatsApp is also set up on the server and is used for any number without a key."}
+          Phone alerts only say what came in (for example “New prayer request”), never the person&apos;s details. Only
+          team members whose role can see that list get them, and removing someone from the team stops their alerts.
         </p>
       </AdminPanel>
 

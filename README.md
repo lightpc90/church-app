@@ -36,9 +36,9 @@ Copy `.env.example` to `.env` (gitignored) and fill it in:
 | `RESEND_API_KEY` | for email alerts | [Resend](https://resend.com) **sending-only** API key, restricted to your domain |
 | `NOTIFY_EMAIL_FROM` | for email alerts | Sender, e.g. `RCCG Beautiful Gate <alerts@mail.your-domain>`. Before the domain is verified: `… <onboarding@resend.dev>` (only delivers to the Resend account's own email) |
 | `NOTIFY_PRAYER_EMAILS`, `NOTIFY_CONVERT_EMAILS` | optional | Default recipients (comma separated); a list saved on the Notifications tab replaces them |
-| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM` | optional | Paid WhatsApp fallback. Free WhatsApp (CallMeBot) needs no server setup |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | for phone alerts | Web Push keys: `npx web-push generate-vapid-keys`. Generate once; changing them drops every existing subscription |
+| `VAPID_SUBJECT` | optional | Contact for push services, `mailto:…` or `https://…` (defaults to the site URL) |
 | `CRON_SECRET` | for Instagram | Random string; Vercel Cron sends it to `/api/cron/instagram-refresh` |
-| `TWILIO_PRAYER_TEMPLATE_SID`, `TWILIO_CONVERT_TEMPLATE_SID` | optional | Meta-approved Twilio templates (`{{1}}` name, `{{2}}` phone, `{{3}}` request/address) |
 | `NEXT_PUBLIC_API_KEY` | yes | Google Maps (browser). Also used for YouTube if `YOUTUBE_API_KEY` is unset |
 | `YOUTUBE_API_KEY` | recommended | Server-only YouTube Data API key (keeps it out of the browser bundle) |
 | `INSTAGRAM_ACCESS_TOKEN` | optional | Instagram feed on the home page |
@@ -46,7 +46,7 @@ Copy `.env.example` to `.env` (gitignored) and fill it in:
 ## Dashboard access and roles
 
 Signing in is not enough to reach `/admin`, since anyone can create an account from the navbar.
-Each person gets one of four roles (defined in `src/lib/roles.ts`):
+Each person gets one of the roles (defined in `src/lib/roles.ts`):
 
 | Role | Can |
 | --- | --- |
@@ -54,6 +54,8 @@ Each person gets one of four roles (defined in `src/lib/roles.ts`):
 | Admin | Everything else, including deleting records and managing house fellowships |
 | Pastor | See prayer requests, testimonies, follow-ups, messages, registrations, workers, house fellowships; mark items handled. No deleting |
 | HOD | See registrations, and workers in their own department (if one is set) |
+| Workers' desk / Children's desk | Only their desk |
+| Media | Only the **Go live** tab |
 
 A role comes from any of these (highest wins), matched on the user's **verified** Clerk emails:
 
@@ -63,19 +65,36 @@ A role comes from any of these (highest wins), matched on the user's **verified*
 
 ## Notifications
 
-Super admins set these on the **Notifications** tab: WhatsApp alerts on/off, email alerts on/off, the
-WhatsApp number and email addresses for new prayer requests, and for new converts. Alerts are sent
-after the form response (Next `after()`), so a slow provider never slows down the form.
+Super admins set these on the **Notifications** tab: phone alerts on/off, email alerts on/off, and the
+email addresses for new prayer requests, and for new converts (house fellowship join requests go to the
+convert contacts). Alerts are sent after the form response (Next `after()`), so a slow provider never
+slows down the form.
 
-- **WhatsApp (free)**: [CallMeBot](https://www.callmebot.com/blog/free-api-whatsapp-messages/). The
-  owner of each receiving number sends the bot "I allow callmebot to send me messages" once and gets an
-  API key, which is saved next to the number. Prayer request text is left out of WhatsApp unless the
-  super admin opts in (it passes through a third party).
+- **Phone alerts (free)**: Web Push (`src/lib/push.ts`, `web-push`), shown by `public/sw.js`. Each team
+  member turns them on per device on the Overview tab ("Alerts on this phone"). On iPhone this needs the
+  site added to the Home Screen (iOS 16.4+). The alert only says what came in and links to the dashboard.
+  At send time only devices whose staff email still has a role that can see that list (env lists or Team
+  tab) get it. Devices the push service reports gone (404/410) are deleted.
 - **Email**: Resend's official SDK (`src/lib/email.ts`, `sendNotification`). Each event is sent with an
   idempotency key (`prayer-request/<id>`, `new-convert/<id>`), so a repeat within 24 hours is delivered
   once. Network errors, 429s (honouring `retry-after`) and 5xx are retried up to 4 times with backoff;
   other 4xx errors and quota errors aren't. Sent email IDs are logged as `[email] sent <id>`.
-- Failures show as a banner on the Notifications tab; "Send test" buttons check each channel.
+- Failures show as a banner on the Notifications tab; "Send test email" checks email, and "Send a test"
+  on the Overview card checks the phone.
+
+## Going live
+
+- The live player is at `/online-church#live`; that page has its own WhatsApp/Facebook preview card
+  (`src/app/online-church/opengraph-image.jpg`).
+- **Go live** tab (super admins, admins, pastors, and the **Media** role, which sees only this tab):
+  "Share on WhatsApp" opens WhatsApp with a ready message and the link, to pick the groups (and post on
+  the church's WhatsApp Channel). WhatsApp has no free official way for a website to post into groups,
+  and unofficial bots get the number banned, so this step is one tap by a person.
+- "Alert me when we go live" (Online Church and home page) subscribes a device to the `live` topic.
+  The Go live tab's "Send “We're live” alert" pushes to all of them. Automatic: when the live player
+  renders and YouTube reports a live stream, `autoAnnounce` sends the alert once (`LiveAnnouncement`,
+  3-hour window, unique per video). It depends on someone loading a page with the player; the button is
+  quicker. Super admins can switch the automatic alert off on the Go live tab.
 
 ## Workers and Sunday attendance
 
