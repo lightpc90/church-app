@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useSyncExternalStore, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BellRing, Check, Copy, ExternalLink, Loader2, Radio, Share2 } from "lucide-react";
+import { BellRing, Check, Copy, ExternalLink, Loader2, QrCode, Radio, Share2 } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import { cn } from "@/lib/utils";
 import { AdminPanel } from "../AdminCard";
@@ -246,6 +247,20 @@ export default function LivePanel({
             </ul>
           </AdminPanel>
         )}
+
+        <AdminPanel>
+          <h2 className="font-display text-lg font-medium text-ink">Follow us poster</h2>
+          <p className="mt-1 text-sm text-stone">
+            A printable page with our YouTube, Instagram and Facebook handles and a QR code for each. Also downloads as a
+            picture for WhatsApp or the projector.
+          </p>
+          <Link
+            href="/admin/social-poster"
+            className="mt-3 inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-ink hover:border-ink/30"
+          >
+            <QrCode className="size-4" aria-hidden /> Open the poster
+          </Link>
+        </AdminPanel>
       </div>
     </div>
   );
