@@ -8,15 +8,18 @@
  *   Failed navigations are redirected to /offline?from=<page> rather than showing the offline page at
  *   the original address: if the address and the page didn't match, Next.js would force a reload,
  *   which fails offline.
+ * - Launch screen (/launch.html, the app's start page): served from the cache at once, so opening the
+ *   installed app shows the logo and a spinner instead of a blank screen while the home page loads.
  * - Push alerts ("we're live", and staff alerts): shows the notification; tapping it opens the page.
  * Bump VERSION to clear old caches after big changes.
  */
-const VERSION = "bg-v5";
+const VERSION = "bg-v7";
 const PAGES = `${VERSION}-pages`;
 const ASSETS = `${VERSION}-assets`;
 const IMAGES = `${VERSION}-images`;
 const OFFLINE_URL = "/offline";
-const PRECACHE = [OFFLINE_URL, "/", "/icons/icon192x192.png"];
+const LAUNCH_URL = "/launch.html";
+const PRECACHE = [OFFLINE_URL, LAUNCH_URL, "/", "/icons/app-192.png", "/icons/favicon-96.png"];
 const PRIVATE = [/^\/admin/, /^\/workers/, /^\/api\//, /^\/sign-in/, /^\/sign-up/, /^\/sso-callback/, /^\/account/];
 const MAX_IMAGES = 80;
 
@@ -85,6 +88,11 @@ self.addEventListener("fetch", (event) => {
   const isPrivate = PRIVATE.some((re) => re.test(url.pathname));
 
   if (req.mode === "navigate") {
+    if (url.pathname === LAUNCH_URL) {
+      // Cache first: the launch screen must appear instantly, even on a slow network.
+      event.respondWith(caches.match(LAUNCH_URL).then((hit) => hit || fetch(req)));
+      return;
+    }
     if (isPrivate) {
       // Never cache private pages; just show the offline page if there's no connection.
       event.respondWith(fetch(req).catch(() => toOffline(url)));
@@ -153,7 +161,7 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title || "RCCG Beautiful Gate", {
       body: data.body || "",
-      icon: "/icons/icon192x192.png",
+      icon: "/icons/app-192.png",
       tag: data.tag || undefined,
       renotify: !!data.tag,
       data: { url },
