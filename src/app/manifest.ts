@@ -8,7 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Beautiful Gate",
     description: "RCCG Beautiful Gate Parish, Lakowe: services, events, prayer requests, giving and the workers' portal.",
     id: "/",
-    start_url: "/",
+    // Opens on a launch screen (logo + spinner) that loads the home page. `id` stays "/", so installed apps keep working.
+    start_url: "/launch.html",
     scope: "/",
     display: "standalone",
     orientation: "portrait-primary",
@@ -16,9 +17,12 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#0f1633",
     categories: ["lifestyle", "education"],
     icons: [
-      { src: "/icons/icon192x192.png", sizes: "192x192", type: "image/png" },
-      { src: "/icons/icon384x384.png", sizes: "384x384", type: "image/png" },
-      { src: "/icons/icon512x512.png", sizes: "512x512", type: "image/png" },
+      // Rounded corners: desktop, install prompt and splash screen.
+      { src: "/icons/app-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icons/app-384.png", sizes: "384x384", type: "image/png", purpose: "any" },
+      { src: "/icons/app-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      // Android cuts this one to its own shape (usually a circle): the emblem sits in the safe zone.
+      { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
       { name: "Prayer request", url: "/prayer-request" },
