@@ -5,7 +5,7 @@ export const site = {
   name: "RCCG Beautiful Gate",
   fullName: "RCCG Beautiful Gate Parish",
   tagline: "Lagos Province 114 Headquarters",
-  url: "https://beautiful-gate.vercel.app",
+  url: "https://www.rccgbeautifulgatelakowe.org",
   address: "1-8 Redeemed Close, Km 34 Lekki-Epe Expressway, Lakowe, Lagos",
   coordinates: { lat: 6.471756086450086, lng: 3.728822906746889 },
   phones: ["+234 812 345 6789", "+234 812 654 3789"],
