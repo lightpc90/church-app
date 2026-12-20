@@ -42,8 +42,12 @@ export const getCurrentWorker = cache(async (): Promise<CurrentWorker> => {
 
   let worker = await prisma.worker.findFirst({ where: { clerkUserId: userId } });
   if (!worker && email) {
+    // Also re-links records whose clerkUserId came from another Clerk instance (the move from the
+    // development to the production instance gave everyone new user IDs). The email is verified
+    // by Clerk, and Clerk lets only one account hold a verified email, so this is the same person.
     const legacy = await prisma.worker.findFirst({
-      where: { email: { equals: email, mode: "insensitive" }, OR: [{ clerkUserId: null }, { clerkUserId: { isSet: false } }] },
+      where: { email: { equals: email, mode: "insensitive" } },
+      orderBy: { createdAt: "asc" },
     });
     if (legacy) worker = await prisma.worker.update({ where: { id: legacy.id }, data: { clerkUserId: userId } });
   }
