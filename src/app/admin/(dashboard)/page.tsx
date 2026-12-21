@@ -22,6 +22,8 @@ import WorkersManager from "@/components/admin/tabs/WorkersManager";
 import ChildrenDeskTab from "@/components/admin/tabs/ChildrenDeskTab";
 import WorkerDesk from "@/components/desk/WorkerDesk";
 import EventsManager from "@/components/admin/tabs/EventsManager";
+import BackupPanel from "@/components/admin/tabs/BackupPanel";
+import { lastBackup } from "@/lib/backup";
 import { instagramStatus } from "@/lib/instagram";
 import TeamManager from "@/components/admin/tabs/TeamManager";
 import NotificationSettingsForm from "@/components/admin/tabs/NotificationSettingsForm";
@@ -60,6 +62,7 @@ const descriptions: Partial<Record<TabParamsEnum, string>> = {
   [TabParamsEnum.ATTENDANCE]: "Sunday check-ins from the Workers' portal (6:30 to 8:00 AM, within 100 m of the church).",
   [TabParamsEnum.TEAM]: "Who can sign in to this dashboard, and what each person can see and do.",
   [TabParamsEnum.INTEGRATIONS]: "Connections to other services, like the Instagram feed on the home page.",
+  [TabParamsEnum.BACKUP]: "Download a copy of everything saved in the app, so nothing is lost if the database fails.",
   [TabParamsEnum.NOTIFICATIONS]: "Alert the team on their phones or by email when a prayer request or new convert comes in.",
   [TabParamsEnum.LIVE]: "When a service starts: share the live link to WhatsApp groups, and alert everyone who turned on live alerts.",
 };
@@ -121,6 +124,8 @@ async function renderTab(menu: TabParamsEnum, staff: StaffMember, group?: string
       );
     case TabParamsEnum.INTEGRATIONS:
       return <IntegrationsPanel instagram={await instagramStatus()} />;
+    case TabParamsEnum.BACKUP:
+      return <BackupPanel last={await lastBackup()} now={Date.now()} />;
     case TabParamsEnum.NOTIFICATIONS:
       return <NotificationSettingsForm settings={publicSettings(await getNotificationSettings())} providers={await providerStatus()} />;
     case TabParamsEnum.LIVE: {

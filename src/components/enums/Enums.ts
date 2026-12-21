@@ -16,4 +16,5 @@ export enum TabParamsEnum {
   TEAM = "team",
   NOTIFICATIONS = "notifications",
   INTEGRATIONS = "integrations",
+  BACKUP = "backup",
 }
