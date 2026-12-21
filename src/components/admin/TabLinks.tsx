@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { SignOutButton } from "@clerk/nextjs";
@@ -18,7 +19,19 @@ const itemClass = (active: boolean) =>
 /** Open (unhandled) items per tab, shown as a badge. Missing when the counts couldn't load. */
 export type TabBadges = Partial<Record<TabParamsEnum, number>>;
 
-function TabLinks({ menu, role, badges = {} }: { menu: string | null; role: Role; badges?: TabBadges }) {
+/** `badges` arrives after the menu, so the menu never waits for it. Old counts stay up until new ones come. */
+function TabLinks({ menu, role, badges: pending }: { menu: string | null; role: Role; badges?: Promise<TabBadges> }) {
+  const [badges, setBadges] = useState<TabBadges>({});
+  useEffect(() => {
+    let current = true;
+    // Wrapped: the promise React sends from the server has a then() that returns nothing, so it can't be chained.
+    Promise.resolve(pending)
+      .then((b) => b && current && setBadges(b))
+      .catch(() => {});
+    return () => {
+      current = false;
+    };
+  }, [pending]);
   const visible = AdminTabs.filter((t) => can(role, "view", t.resource));
   const groups = [visible.filter((t) => !t.superAdmin), visible.filter((t) => t.superAdmin)];
   return (

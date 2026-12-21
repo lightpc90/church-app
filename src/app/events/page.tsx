@@ -1,8 +1,10 @@
+import { Suspense } from "react";
 import PageHero from "@/components/site/PageHero";
 import { Container, Section, SectionHeading } from "@/components/site/primitives";
 import headerImage from "../../../public/fullChoir.jpg";
 import EventLayout, { type EventView } from "@/components/UILayouts/EventLayout";
 import EmptyEvent from "@/components/UILayouts/EmptyEvent";
+import { LoadingRegion, Skeleton } from "@/components/site/Skeleton";
 import prisma from "@/lib/prisma";
 import { parseEventDate } from "@/lib/events";
 
@@ -65,9 +67,50 @@ function EventList({
   );
 }
 
-export default async function Page() {
-  const events = await getEvents();
+/** Same shape as EventLayout, so the list doesn't jump when it arrives. */
+function EventsSkeleton() {
+  return (
+    <LoadingRegion label="Loading events…">
+      <Skeleton className="h-3 w-24" />
+      <Skeleton className="mt-5 h-10 w-72 max-w-full" />
+      <div className="mt-10 grid gap-6">
+        {[0, 1].map((i) => (
+          <div key={i} className="grid overflow-hidden rounded-3xl border border-line bg-white sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+            <Skeleton className="min-h-48 rounded-none" />
+            <div className="space-y-4 p-6 sm:p-8">
+              <Skeleton className="h-7 w-3/4" />
+              <Skeleton className="h-4 w-1/2" />
+              <Skeleton className="h-4 w-2/5" />
+              <Skeleton className="h-16" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </LoadingRegion>
+  );
+}
 
+async function Events() {
+  const events = await getEvents();
+  if (events === null) {
+    return (
+      <p role="alert" className="rounded-3xl bg-red-50 p-6 text-red-900">
+        We couldn&apos;t load events right now. Please try again later.
+      </p>
+    );
+  }
+  return (
+    <>
+      <EventList eyebrow="Coming up" title="Upcoming events" events={events.upcoming} emptyText="No upcoming events yet. Check back soon!" />
+      {events.past.length > 0 && (
+        <EventList eyebrow="Look back" title="Past events" events={events.past} past emptyText="No past events" />
+      )}
+    </>
+  );
+}
+
+// The heading and photo are sent straight away; only the list waits for the database.
+export default function Page() {
   return (
     <>
       <PageHero
@@ -78,18 +121,9 @@ export default async function Page() {
       />
       <Section>
         <Container className="max-w-5xl space-y-24">
-          {events === null ? (
-            <p role="alert" className="rounded-3xl bg-red-50 p-6 text-red-900">
-              We couldn&apos;t load events right now. Please try again later.
-            </p>
-          ) : (
-            <>
-              <EventList eyebrow="Coming up" title="Upcoming events" events={events.upcoming} emptyText="No upcoming events yet. Check back soon!" />
-              {events.past.length > 0 && (
-                <EventList eyebrow="Look back" title="Past events" events={events.past} past emptyText="No past events" />
-              )}
-            </>
-          )}
+          <Suspense fallback={<EventsSkeleton />}>
+            <Events />
+          </Suspense>
         </Container>
       </Section>
     </>

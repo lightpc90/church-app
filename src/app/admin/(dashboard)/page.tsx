@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { UserButton } from "@clerk/nextjs";
 import { getStaff, envRoles, type StaffMember } from "@/lib/auth";
@@ -10,6 +10,7 @@ import { workerScope } from "@/lib/scopes";
 import TabLinks, { type TabBadges } from "@/components/admin/TabLinks";
 import { AdminTabs } from "@/components/admin/tabs-config";
 import { AdminPanel, AdminSection } from "@/components/admin/AdminCard";
+import TabSkeleton from "@/components/admin/TabSkeleton";
 import { StaffProvider } from "@/components/admin/StaffContext";
 import { TabParamsEnum } from "@/components/enums/Enums";
 import Overview from "@/components/admin/tabs/Overview";
@@ -158,6 +159,23 @@ async function renderTab(menu: TabParamsEnum, staff: StaffMember, group?: string
   }
 }
 
+/** The tab's content. Streams in after the menu and title, which don't wait for the database. */
+async function TabContent({ tab, staff, group, date }: { tab: TabParamsEnum; staff: StaffMember; group?: string; date?: string }) {
+  try {
+    return await renderTab(tab, staff, group, date);
+  } catch (e) {
+    console.error(`[admin] failed to load "${tab}":`, e);
+    return (
+      <AdminPanel>
+        <p role="alert" className="text-red-900">
+          Couldn&apos;t load this data from the database. Please refresh, and check the database connection if it keeps
+          happening.
+        </p>
+      </AdminPanel>
+    );
+  }
+}
+
 function Gate({ title, children }: { title: string; children: ReactNode }) {
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-ivory p-6 text-center">
@@ -211,36 +229,13 @@ export default async function AdminDashboard({
     })
     .catch(() => ({}));
 
-  let content: ReactNode;
-  if (requestedTab && !allowed) {
-    content = (
-      <AdminPanel>
-        <p className="text-stone">You don&apos;t have access to this section. Ask a super admin if you need it.</p>
-      </AdminPanel>
-    );
-  } else {
-    try {
-      content = await renderTab(tab.param, staff, group, date);
-    } catch (e) {
-      console.error(`[admin] failed to load "${tab.param}":`, e);
-      content = (
-        <AdminPanel>
-          <p role="alert" className="text-red-900">
-            Couldn&apos;t load this data from the database. Please refresh, and check the database connection if it
-            keeps happening.
-          </p>
-        </AdminPanel>
-      );
-    }
-  }
-
-  const badges = await badgesPromise;
-  const shown = requestedTab && !allowed ? requestedTab : tab;
+  const denied = !!requestedTab && !allowed;
+  const shown = denied ? requestedTab : tab;
 
   return (
     <StaffProvider role={staff.role}>
       <div className="min-h-dvh bg-ivory">
-        <TabLinks menu={shown.param} role={staff.role} badges={badges} />
+        <TabLinks menu={shown.param} role={staff.role} badges={badgesPromise} />
         <div className="pl-20 lg:pl-72">
           <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-line bg-ivory/85 px-5 backdrop-blur-xl sm:px-8">
             <p className="text-xs font-semibold tracking-[0.2em] text-gold-deep uppercase">Admin dashboard</p>
@@ -248,7 +243,16 @@ export default async function AdminDashboard({
           </header>
           <main className="p-5 sm:p-8">
             <AdminSection title={shown.name} description={allowed || !requestedTab ? descriptions[shown.param] : undefined}>
-              {content}
+              {denied ? (
+                <AdminPanel>
+                  <p className="text-stone">You don&apos;t have access to this section. Ask a super admin if you need it.</p>
+                </AdminPanel>
+              ) : (
+                // A new key per view shows the placeholder on every switch; a refresh after saving keeps the content up.
+                <Suspense key={[tab.param, group, date].join("|")} fallback={<TabSkeleton cards={tab.param === TabParamsEnum.OVERVIEW} />}>
+                  <TabContent tab={tab.param} staff={staff} group={group} date={date} />
+                </Suspense>
+              )}
             </AdminSection>
           </main>
         </div>

@@ -8,7 +8,7 @@ import { site } from "@/lib/site";
 import { shortUrl, socialAccounts } from "@/lib/social";
 import { TabParamsEnum } from "@/components/enums/Enums";
 import PrintButton from "../qr-poster/PrintButton";
-import logo from "../../../../public/logo/rccg_logo.png";
+import logo from "../../../../../public/logo/rccg_logo.png";
 
 export const metadata = { title: "Social media poster", robots: { index: false } };
 
