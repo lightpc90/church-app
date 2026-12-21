@@ -18,7 +18,11 @@ const ConditionalLayout = ({ children }: { children: React.ReactNode }) => {
   return (
     <ConsentProvider>
       <Navbar />
-      <main id="main">{children}</main>
+      {/* At least one screen tall: a page that is redirecting (e.g. /account after sign-in) is briefly
+          empty, and the footer would otherwise jump to the top. */}
+      <main id="main" className="min-h-dvh">
+        {children}
+      </main>
       <Footer />
       <ConsentBanner />
     </ConsentProvider>
