@@ -9,7 +9,7 @@ import { ATTENDANCE, windowLabel } from "@/lib/attendance-rules";
 import { TabParamsEnum } from "@/components/enums/Enums";
 import PrintButton from "./PrintButton";
 import { cn } from "@/lib/utils";
-import logo from "../../../../public/logo/rccg_logo.png";
+import logo from "../../../../../public/logo/rccg_logo.png";
 
 export const metadata = { title: "Check-in QR poster", robots: { index: false } };
 

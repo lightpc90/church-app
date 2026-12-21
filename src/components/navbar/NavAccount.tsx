@@ -23,7 +23,8 @@ export default function NavAccount({ className }: { className?: string }) {
   return (
     <Link
       href={isIn ? "/account" : "/workers/login?next=account"}
-      prefetch={false}
+      // Signed in: fetch the "Opening your account…" screen ahead, so it shows on the click.
+      prefetch={isIn ? null : false}
       className={cn("rounded-full px-3 py-2 text-sm font-medium transition-colors", className)}
     >
       {isIn ? "My account" : "Sign in"}

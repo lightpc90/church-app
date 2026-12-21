@@ -7,6 +7,7 @@ import { fieldClass, labelClass } from "../forms/fields";
 import { FieldError } from "../forms/FormBits";
 import { buttonVariants } from "../site/primitives";
 import { cn } from "@/lib/utils";
+import { LoadingRegion, Skeleton } from "@/components/site/Skeleton";
 
 type Result = { id: string; name: string; community: string; teacherPhone: string | null; hostPhone: string | null; km: number };
 
@@ -91,6 +92,17 @@ export default function FellowshipFinder() {
           <p role="alert" className="mt-5 rounded-2xl bg-red-50 p-4 text-sm text-red-900">
             {error}
           </p>
+        )}
+        {busy && (
+          <LoadingRegion label="Looking for fellowships near you…" className="mt-6 space-y-3">
+            {[0, 1].map((i) => (
+              <div key={i} className="space-y-4 rounded-2xl border border-line bg-white p-5">
+                <Skeleton className="h-6 w-1/2" />
+                <Skeleton className="h-9 rounded-xl" />
+                <Skeleton className="h-11 w-40 rounded-full" />
+              </div>
+            ))}
+          </LoadingRegion>
         )}
         {results && (
           <div className="mt-6 space-y-4">
