@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { SignOutButton } from "@clerk/nextjs";
-import { LogOut, Globe } from "lucide-react";
+import { Globe, Loader2, LogOut, type LucideIcon } from "lucide-react";
 import { AdminTabs } from "./tabs-config";
 import { TabParamsEnum } from "../enums/Enums";
 import { cn } from "@/lib/utils";
@@ -15,6 +15,18 @@ const itemClass = (active: boolean) =>
     "flex items-center justify-center gap-3 rounded-2xl px-3 py-3 text-sm font-medium transition-colors lg:justify-start",
     active ? "bg-gold text-ink" : "text-white/65 hover:bg-white/10 hover:text-white"
   );
+
+/** The tab's icon. From the click until the tab opens it's a spinner, and the row lights up. */
+function TabIcon({ Icon }: { Icon: LucideIcon }) {
+  const { pending } = useLinkStatus();
+  if (!pending) return <Icon className="size-5 shrink-0" aria-hidden />;
+  return (
+    <>
+      <span className="pointer-events-none absolute inset-0 rounded-2xl bg-white/15" aria-hidden />
+      <Loader2 className="size-5 shrink-0 text-white motion-safe:animate-spin" aria-hidden />
+    </>
+  );
+}
 
 /** Open (unhandled) items per tab, shown as a badge. Missing when the counts couldn't load. */
 export type TabBadges = Partial<Record<TabParamsEnum, number>>;
@@ -66,7 +78,7 @@ function TabLinks({ menu, role, badges: pending }: { menu: string | null; role: 
                     title={count ? `${name} (${count} open)` : name}
                     className={cn(itemClass(active), "relative")}
                   >
-                    <Icon className="size-5 shrink-0" aria-hidden />
+                    <TabIcon Icon={Icon} />
                     <span className="hidden lg:inline">{name}</span>
                     {!!count && (
                       <span
