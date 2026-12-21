@@ -288,6 +288,14 @@ model LiveAnnouncement {
   @@index([createdAt])
 }
 
+// One per finished backup download, so the Backup tab can show when the last one was made.
+model BackupLog {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  by        String
+  records   Int
+  createdAt DateTime @default(now())
+}
+
 // Children's check-in, marked by the children's desk. One record per child per day (Lagos date).
 model ChildAttendance {
   id           String    @id @default(auto()) @map("_id") @db.ObjectId

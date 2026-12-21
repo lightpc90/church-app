@@ -63,6 +63,22 @@ A role comes from any of these (highest wins), matched on the user's **verified*
 - the **Team & Roles** tab (super admins add people by email; they don't need an account yet),
 - Clerk `publicMetadata.role` set to `superadmin`, `admin`, `pastor` or `hod`.
 
+## Backups
+
+Super admins download everything from the **Backup** tab as one JSON file (`src/lib/backup.ts`). New models
+are included automatically. Left out on purpose: `IntegrationToken` (a live access token) and `BackupLog`.
+Sign-in accounts live in Clerk, not in the database.
+
+To restore, create the indexes, look at what would happen, then run it for real:
+
+```bash
+DATABASE_URL="…" npx prisma db push --skip-generate
+DATABASE_URL="…" node scripts/restore-backup.mjs backup.json
+DATABASE_URL="…" node scripts/restore-backup.mjs backup.json --yes
+```
+
+It only adds records that are missing. It never changes or deletes one that's already there.
+
 ## Notifications
 
 Super admins set these on the **Notifications** tab: phone alerts on/off, email alerts on/off, and the

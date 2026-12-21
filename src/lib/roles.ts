@@ -15,7 +15,7 @@ export const roleLabels: Record<Role, string> = {
 };
 
 export const roleDescriptions: Record<Role, string> = {
-  superadmin: "Everything, plus managing the team, notifications and integrations.",
+  superadmin: "Everything, plus managing the team, notifications, integrations and backups.",
   admin: "Everything on the dashboard, including deleting records. Can't manage the team or notifications.",
   pastor: "Sends live service alerts, and sees prayer requests, testimonies, follow-ups, messages, registrations, workers and attendance, and can mark them handled. Can't delete.",
   hod: "Sees registrations and the workers in their own department, approves their workers and sees their attendance.",
@@ -49,7 +49,8 @@ export type Resource =
   | "users"
   | "team"
   | "notifications"
-  | "integrations";
+  | "integrations"
+  | "backup";
 
 /** view: read · handle: mark handled / reopen · manage: create, edit, delete */
 export type Action = "view" | "handle" | "manage";
@@ -78,6 +79,7 @@ const permissions: Record<Role, Partial<Record<Resource, Action[]>>> = {
     team: ALL,
     notifications: ALL,
     integrations: ALL,
+    backup: ALL,
   },
   admin: {
     overview: VIEW,

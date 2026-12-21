@@ -19,6 +19,7 @@ import {
   Baby,
   Landmark,
   Radio,
+  DatabaseBackup,
 } from "lucide-react";
 import { TabParamsEnum } from "../enums/Enums";
 import type { Resource } from "@/lib/roles";
@@ -42,4 +43,5 @@ export const AdminTabs: { name: string; param: TabParamsEnum; Icon: typeof Layou
   { name: "Team & Roles", param: TabParamsEnum.TEAM, Icon: UsersRound, resource: "team", superAdmin: true },
   { name: "Notifications", param: TabParamsEnum.NOTIFICATIONS, Icon: BellRing, resource: "notifications", superAdmin: true },
   { name: "Integrations", param: TabParamsEnum.INTEGRATIONS, Icon: Plug, resource: "integrations", superAdmin: true },
+  { name: "Backup", param: TabParamsEnum.BACKUP, Icon: DatabaseBackup, resource: "backup", superAdmin: true },
 ];
