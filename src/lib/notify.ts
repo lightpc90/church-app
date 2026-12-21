@@ -1,10 +1,11 @@
 import "server-only";
 import type { FollowUp, NotificationSettings, PrayerRequest } from "@prisma/client";
 import prisma from "./prisma";
-import { site } from "./site";
+import { ANONYMOUS, site } from "./site";
 import { envRoles } from "./auth";
 import { can, isRole, type Resource } from "./roles";
 import { emailConfigured, envEmails, sendNotification } from "./email";
+import { renderAlertEmail, type AlertEmail } from "./email-template";
 import { countByTopic, pushConfigured, pushTo, type PushMessage } from "./push";
 
 /**
@@ -91,14 +92,18 @@ async function staffTargets(kind: Kind) {
 
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
-/** `eventKey` identifies the event for idempotency, e.g. "prayer-request/<id>". `push` is the phone alert. */
-type Message = { eventKey: string; subject: string; text: string; push: PushMessage };
+/**
+ * `eventKey` identifies the event for idempotency, e.g. "prayer-request/<id>". `push` is the phone alert.
+ * `email` is the designed version; `text` is the plain copy for email apps that don't show HTML.
+ */
+type Message = { eventKey: string; subject: string; text: string; email: AlertEmail; push: PushMessage };
 
 function prayerMessage(r: Pick<PrayerRequest, "id" | "fullname" | "phone" | "prayerRequest">): Message {
+  const anonymous = r.fullname === ANONYMOUS;
   return {
     eventKey: `prayer-request/${r.id}`,
     push: { title: "🙏 New prayer request", body: "Tap to open it on the dashboard.", url: "/admin?menu=prayer-requests", tag: `prayer-${r.id}` },
-    subject: `New prayer request from ${r.fullname}`,
+    subject: anonymous ? "New anonymous prayer request" : `New prayer request from ${r.fullname}`,
     text: [
       "🙏 New prayer request",
       `Name: ${r.fullname}`,
@@ -108,6 +113,19 @@ function prayerMessage(r: Pick<PrayerRequest, "id" | "fullname" | "phone" | "pra
       "",
       `Open the dashboard: ${site.url}/admin?menu=prayer-requests`,
     ].join("\n"),
+    email: {
+      label: "Prayer request",
+      heading: anonymous ? "Someone asked for prayer" : `${r.fullname} asked for prayer`,
+      intro: anonymous
+        ? "They chose not to give their name, so please don't ask for it if you call."
+        : "A new prayer request came in through the church website.",
+      fields: [
+        { name: "Name", value: r.fullname },
+        { name: "Phone", value: r.phone, tel: true },
+      ],
+      quote: { name: "Their request", text: clip(r.prayerRequest, 1200) },
+      button: { label: "Open prayer requests", url: `${site.url}/admin?menu=prayer-requests` },
+    },
   };
 }
 
@@ -124,6 +142,17 @@ function convertMessage(r: Pick<FollowUp, "id" | "name" | "phone" | "address">):
       "",
       `Open the dashboard: ${site.url}/admin?menu=follow-up`,
     ].join("\n"),
+    email: {
+      label: "New convert",
+      heading: `${r.name} is ready for follow-up`,
+      intro: "A new convert left their details on the church website. A call soon would mean a lot.",
+      fields: [
+        { name: "Name", value: r.name },
+        { name: "Phone", value: r.phone, tel: true },
+        { name: "Address", value: r.address },
+      ],
+      button: { label: "Open the follow-up list", url: `${site.url}/admin?menu=follow-up` },
+    },
   };
 }
 
@@ -146,6 +175,17 @@ function joinMessage(r: { id: string; fullname: string; phone: string; fellowshi
       "",
       `Open the dashboard: ${site.url}/admin?menu=house-fellowship-centers`,
     ].join("\n"),
+    email: {
+      label: "House fellowship",
+      heading: `${r.fullname} wants to join ${r.fellowshipName}`,
+      intro: "A new join request came in through the church website.",
+      fields: [
+        { name: "Name", value: r.fullname },
+        { name: "Phone", value: r.phone, tel: true },
+        { name: "Fellowship", value: where },
+      ],
+      button: { label: "Open house fellowships", url: `${site.url}/admin?menu=house-fellowship-centers` },
+    },
   };
 }
 
@@ -171,6 +211,7 @@ export async function sendOne(kind: Kind, channel: Channel, message: Message, se
     to,
     subject: message.subject,
     text: message.text,
+    html: renderAlertEmail(message.email),
     idempotencyKey: message.eventKey,
     tags: { event: kind === "prayer" ? "prayer_request" : "new_convert" },
   });

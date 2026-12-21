@@ -18,6 +18,9 @@ export const site = {
   },
 } as const;
 
+/** Saved as the name when someone sends a prayer request without one. */
+export const ANONYMOUS = "Anonymous";
+
 export const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${site.coordinates.lat},${site.coordinates.lng}`;
 
 export type ServiceItem = { name: string; time: string; note?: string };

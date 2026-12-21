@@ -1,6 +1,7 @@
 import { ORDINATION_TITLES } from "./departments";
 import { z } from "zod";
 import { ROLES } from "./roles";
+import { ANONYMOUS } from "./site";
 
 const text = (max = 200) => z.string().trim().min(1, "Required").max(max);
 
@@ -23,9 +24,17 @@ const optionalEmail = z
 
 const gender = z.enum(["male", "female"], "Select a gender");
 
+// Blank means the person would rather not say. A missing key is left alone, so a partial edit
+// never replaces a real name.
+const optionalName = z
+  .string()
+  .trim()
+  .max(200)
+  .transform((v) => v || ANONYMOUS);
+
 export const schemas = {
   prayerRequest: z.object({
-    fullname: text(),
+    fullname: optionalName,
     phone,
     email: optionalEmail,
     prayerRequest: text(5000),
