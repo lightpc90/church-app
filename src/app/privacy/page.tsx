@@ -67,7 +67,7 @@ export default function PrivacyPage() {
               <td>
                 <strong>Prayer request</strong>
               </td>
-              <td>Name, phone, email (optional), your prayer request</td>
+              <td>Name (optional), phone, email (optional), your prayer request</td>
               <td>So our pastoral and prayer team can pray for you and, if needed, contact you</td>
             </tr>
             <tr>

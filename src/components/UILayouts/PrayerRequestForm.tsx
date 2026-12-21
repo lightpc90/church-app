@@ -1,7 +1,7 @@
 import SiteForm, { type FieldDef } from "../forms/SiteForm";
 
 const fields: FieldDef[] = [
-  { name: "fullname", label: "Full name", placeholder: "John Doe", required: true, autoComplete: "name" },
+  { name: "fullname", label: "Full name", placeholder: "John Doe", autoComplete: "name", hint: "Leave this blank to send your request without your name." },
   { name: "phone", label: "Phone number", type: "tel", placeholder: "0812 345 6789", required: true, autoComplete: "tel" },
   { name: "email", label: "Email", type: "email", placeholder: "you@example.com", autoComplete: "email", full: true },
   { name: "prayerRequest", label: "Your prayer request", type: "textarea", placeholder: "Share what you would like us to pray about…", required: true },

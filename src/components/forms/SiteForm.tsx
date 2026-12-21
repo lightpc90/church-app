@@ -14,6 +14,8 @@ export type FieldDef = {
   placeholder?: string;
   required?: boolean;
   autoComplete?: string;
+  /** Short help shown under the field. */
+  hint?: string;
   /** span both columns on wide screens */
   full?: boolean;
 };
@@ -55,6 +57,7 @@ export default function SiteForm({
           required: f.required,
           autoComplete: f.autoComplete,
           className: fieldClass,
+          "aria-describedby": f.hint ? `${f.name}-hint` : undefined,
         };
         return (
           <div key={f.name} className={f.full || f.type === "textarea" ? "sm:col-span-2" : ""}>
@@ -66,6 +69,11 @@ export default function SiteForm({
               <textarea {...props} rows={6} className={cn(fieldClass, "resize-y")} />
             ) : (
               <input {...props} type={f.type ?? "text"} inputMode={f.type === "tel" ? "tel" : undefined} />
+            )}
+            {f.hint && (
+              <p id={`${f.name}-hint`} className="mt-1.5 text-sm text-stone">
+                {f.hint}
+              </p>
             )}
             <FieldError messages={fieldErrors[f.name]} />
           </div>

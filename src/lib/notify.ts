@@ -1,7 +1,7 @@
 import "server-only";
 import type { FollowUp, NotificationSettings, PrayerRequest } from "@prisma/client";
 import prisma from "./prisma";
-import { site } from "./site";
+import { ANONYMOUS, site } from "./site";
 import { envRoles } from "./auth";
 import { can, isRole, type Resource } from "./roles";
 import { emailConfigured, envEmails, sendNotification } from "./email";
@@ -99,10 +99,11 @@ const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…`
 type Message = { eventKey: string; subject: string; text: string; email: AlertEmail; push: PushMessage };
 
 function prayerMessage(r: Pick<PrayerRequest, "id" | "fullname" | "phone" | "prayerRequest">): Message {
+  const anonymous = r.fullname === ANONYMOUS;
   return {
     eventKey: `prayer-request/${r.id}`,
     push: { title: "🙏 New prayer request", body: "Tap to open it on the dashboard.", url: "/admin?menu=prayer-requests", tag: `prayer-${r.id}` },
-    subject: `New prayer request from ${r.fullname}`,
+    subject: anonymous ? "New anonymous prayer request" : `New prayer request from ${r.fullname}`,
     text: [
       "🙏 New prayer request",
       `Name: ${r.fullname}`,
@@ -114,8 +115,10 @@ function prayerMessage(r: Pick<PrayerRequest, "id" | "fullname" | "phone" | "pra
     ].join("\n"),
     email: {
       label: "Prayer request",
-      heading: `${r.fullname} asked for prayer`,
-      intro: "A new prayer request came in through the church website.",
+      heading: anonymous ? "Someone asked for prayer" : `${r.fullname} asked for prayer`,
+      intro: anonymous
+        ? "They chose not to give their name, so please don't ask for it if you call."
+        : "A new prayer request came in through the church website.",
       fields: [
         { name: "Name", value: r.fullname },
         { name: "Phone", value: r.phone, tel: true },
