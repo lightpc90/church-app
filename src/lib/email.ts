@@ -49,9 +49,10 @@ export async function sendNotification(
     to,
     subject,
     text,
+    html,
     idempotencyKey,
     tags,
-  }: { to: string[]; subject: string; text: string; idempotencyKey: string; tags?: Record<string, string> },
+  }: { to: string[]; subject: string; text: string; html?: string; idempotencyKey: string; tags?: Record<string, string> },
   { maxAttempts = 4 }: { maxAttempts?: number } = {}
 ): Promise<SendResult> {
   const api = resend();
@@ -71,6 +72,7 @@ export async function sendNotification(
           to,
           subject,
           text,
+          html,
           // Resend tag values: letters, numbers, _ and - only
           tags: tags && Object.entries(tags).map(([name, value]) => ({ name, value: value.replace(/[^\w-]/g, "_") })),
         },
