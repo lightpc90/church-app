@@ -24,12 +24,19 @@ export const ANONYMOUS = "Anonymous";
 export const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${site.coordinates.lat},${site.coordinates.lng}`;
 
 export type ServiceItem = { name: string; time: string; note?: string };
-export type WeeklyService = { day: string; image: string; items: ServiceItem[] };
+export type WeeklyService = {
+  day: string;
+  image: string;
+  /** When services run at the church building (24-hour), for Google. Keep in step with `items`. */
+  hours: { opens: string; closes: string };
+  items: ServiceItem[];
+};
 
 export const weeklyServices: WeeklyService[] = [
   {
     day: "Sunday",
     image: "/guitar.jpg",
+    hours: { opens: "08:00", closes: "11:30" },
     items: [
       { name: "Early Risers Service", time: "8:00 – 9:30 AM" },
       {
@@ -44,11 +51,13 @@ export const weeklyServices: WeeklyService[] = [
   {
     day: "Tuesday",
     image: "/digging deep.jpg",
+    hours: { opens: "18:00", closes: "19:00" },
     items: [{ name: "Digging Deep", time: "6:00 – 7:00 PM", note: "Bible study" }],
   },
   {
     day: "Thursday",
     image: "/faith clinic.png",
+    hours: { opens: "18:00", closes: "19:00" },
     items: [{ name: "Faith Clinic", time: "6:00 – 7:00 PM", note: "Prayer meeting" }],
   },
 ];
