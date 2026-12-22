@@ -19,6 +19,7 @@ import choir from "../../public/fullChoir.jpg";
 import wordWorshipPrayer from "../../public/images/word-worship-prayer.jpg";
 import pastor from "../../public/images/pastor-preaching.jpg";
 
+import ChurchJsonLd from "@/components/seo/ChurchJsonLd";
 import HeroSlideshow from "@/components/home/HeroSlideshow";
 import { ButtonLink, Container, IconBadge, Section, SectionHeading } from "@/components/site/primitives";
 import Reveal from "@/components/site/Reveal";
@@ -83,6 +84,7 @@ const nextSteps = [
 export default function Home() {
   return (
     <>
+      <ChurchJsonLd />
       {/* ─── Hero ─────────────────────────────────────────────── */}
       <section className="relative isolate flex min-h-[100svh] items-end overflow-hidden bg-ink pt-32 pb-16 text-white sm:pb-24">
         <HeroSlideshow slides={slides} />

@@ -49,6 +49,8 @@ export const metadata: Metadata = {
     ],
     apple: { url: "/icons/apple-touch-icon.png", sizes: "180x180" },
   },
+  // Proves to Google Search Console that we own the site. Removing it un-verifies us.
+  verification: { google: "dhKPl5IfG_8WG7IvY5PzUBa9RxeQCVFu0Y54cU3NX0c" },
   category: "church",
   appleWebApp: { capable: true, title: "Beautiful Gate", statusBarStyle: "default" },
 };
