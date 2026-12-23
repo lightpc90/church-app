@@ -177,7 +177,7 @@ export async function getOverview() {
 
 /* ───────────── workers' attendance ───────────── */
 
-const approvedWorker = { OR: [{ status: "approved" }, { status: null }, { status: { isSet: false } }] };
+export const approvedWorker = { OR: [{ status: "approved" }, { status: null }, { status: { isSet: false } }] };
 
 export type AttendanceRow = {
   id: string;
