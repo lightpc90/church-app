@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import type { TeamMember } from "@prisma/client";
 import { Loader2, Lock, Trash2, UserPlus } from "lucide-react";
 import { ROLES, isRole, roleDescriptions, roleLabels, type Role } from "@/lib/roles";
+import { canonicalDept } from "@/lib/departments";
 import { cn } from "@/lib/utils";
 import { AdminPanel } from "../AdminCard";
 import { Dialog } from "../table/cells";
@@ -45,7 +46,10 @@ async function call(url: string, method: string, body?: unknown) {
   return json;
 }
 
-function AddMember() {
+/** Stands for "no department", which lets a HOD see every department. Saved as empty. */
+const ALL_DEPARTMENTS = "__all__";
+
+function AddMember({ departments }: { departments: string[] }) {
   const router = useRouter();
   const [role, setRole] = useState<Role>("pastor");
   const [busy, setBusy] = useState(false);
@@ -56,6 +60,7 @@ function AddMember() {
     e.preventDefault();
     const form = e.currentTarget;
     const data = Object.fromEntries(new FormData(form));
+    if (data.dept === ALL_DEPARTMENTS) data.dept = "";
     setBusy(true);
     setError(null);
     try {
@@ -98,12 +103,15 @@ function AddMember() {
         </label>
         <label className="space-y-1 text-sm font-medium text-ink">
           Department <span className="font-normal text-stone">(HODs)</span>
-          <input
-            name="dept"
-            disabled={role !== "hod"}
-            className={input}
-            placeholder={role === "hod" ? "e.g. Choir" : "Only for HODs"}
-          />
+          <select key={role} name="dept" defaultValue="" required disabled={role !== "hod"} className={input}>
+            <option value="" disabled>
+              {role === "hod" ? "Choose a department" : "Only for HODs"}
+            </option>
+            {departments.map((d) => (
+              <option key={d}>{d}</option>
+            ))}
+            <option value={ALL_DEPARTMENTS}>All departments</option>
+          </select>
         </label>
         <button
           type="submit"
@@ -124,7 +132,7 @@ function AddMember() {
   );
 }
 
-function MemberRow({ member, isSelf }: { member: TeamMember; isSelf: boolean }) {
+function MemberRow({ member, isSelf, departments }: { member: TeamMember; isSelf: boolean; departments: string[] }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -172,15 +180,18 @@ function MemberRow({ member, isSelf }: { member: TeamMember; isSelf: boolean }) 
       </td>
       <td className="px-4 py-3.5">
         {member.role === "hod" ? (
-          <input
-            key={member.dept ?? ""}
+          <select
             aria-label={`Department for ${member.email}`}
-            defaultValue={member.dept ?? ""}
+            value={member.dept ? canonicalDept(member.dept) : ""}
             disabled={isSelf || working}
-            placeholder="All departments"
-            onBlur={(e) => e.target.value.trim() !== (member.dept ?? "") && run("PATCH", { dept: e.target.value })}
+            onChange={(e) => run("PATCH", { dept: e.target.value })}
             className={cn(input, "w-44")}
-          />
+          >
+            {departments.map((d) => (
+              <option key={d}>{d}</option>
+            ))}
+            <option value="">All departments</option>
+          </select>
         ) : (
           <span className="text-stone/60">-</span>
         )}
@@ -242,10 +253,12 @@ export default function TeamManager({
   members,
   envMembers,
   currentEmail,
+  departments,
 }: {
   members: TeamMember[];
   envMembers: { email: string; role: Role }[];
   currentEmail: string;
+  departments: string[];
 }) {
   const sorted = [...members].sort(
     (a, b) => ROLES.indexOf(a.role as Role) - ROLES.indexOf(b.role as Role) || a.email.localeCompare(b.email)
@@ -262,7 +275,7 @@ export default function TeamManager({
         ))}
       </div>
 
-      <AddMember />
+      <AddMember departments={departments} />
 
       <div className="overflow-x-auto rounded-2xl border border-line">
         <table className="w-full text-left text-sm">
@@ -297,7 +310,7 @@ export default function TeamManager({
               </tr>
             ))}
             {sorted.map((m) => (
-              <MemberRow key={m.id} member={m} isSelf={m.email === currentEmail} />
+              <MemberRow key={m.id} member={m} isSelf={m.email === currentEmail} departments={departments} />
             ))}
             {!envMembers.length && !sorted.length && (
               <tr>

@@ -53,3 +53,11 @@ export function deptVariants(name: string): string[] {
 }
 
 export const sameDept = (a: string, b: string) => canonicalDept(a).toLowerCase() === canonicalDept(b).toLowerCase();
+
+/** The standard departments, then any others in use (typed under "Other…"), without repeats. */
+export function departmentOptions(inUse: readonly (string | null)[]): string[] {
+  const options: string[] = [...DEPARTMENTS];
+  const extras = inUse.filter((d): d is string => !!d?.trim()).sort((a, b) => a.localeCompare(b));
+  for (const d of extras) if (!options.some((o) => sameDept(o, d))) options.push(canonicalDept(d));
+  return options;
+}

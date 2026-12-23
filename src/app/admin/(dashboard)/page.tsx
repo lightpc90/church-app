@@ -2,10 +2,11 @@ import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { UserButton } from "@clerk/nextjs";
 import { getStaff, envRoles, type StaffMember } from "@/lib/auth";
-import { adminQueries, getOpenCounts, getOverview, loadAttendance, loadChildrenDesk, loadWorkerDesk } from "@/lib/admin-data";
+import { adminQueries, approvedWorker, getOpenCounts, getOverview, loadAttendance, loadChildrenDesk, loadWorkerDesk } from "@/lib/admin-data";
 import { getNotificationSettings, providerStatus, publicSettings } from "@/lib/notify";
 import { can } from "@/lib/roles";
 import prisma from "@/lib/prisma";
+import { departmentOptions } from "@/lib/departments";
 import { workerScope } from "@/lib/scopes";
 import TabLinks, { type TabBadges } from "@/components/admin/TabLinks";
 import { AdminTabs } from "@/components/admin/tabs-config";
@@ -114,14 +115,20 @@ async function renderTab(menu: TabParamsEnum, staff: StaffMember, group?: string
     }
     case TabParamsEnum.ATTENDANCE:
       return <AttendanceReport data={await loadAttendance(staff, date)} />;
-    case TabParamsEnum.TEAM:
+    case TabParamsEnum.TEAM: {
+      const [members, workerDepts] = await Promise.all([
+        prisma.teamMember.findMany({ orderBy: [{ role: "asc" }, { email: "asc" }] }),
+        prisma.worker.findMany({ where: approvedWorker, distinct: ["dept"], select: { dept: true } }),
+      ]);
       return (
         <TeamManager
-          members={await prisma.teamMember.findMany({ orderBy: [{ role: "asc" }, { email: "asc" }] })}
+          members={members}
           envMembers={envRoles()}
           currentEmail={staff.email}
+          departments={departmentOptions([...workerDepts, ...members].map((x) => x.dept))}
         />
       );
+    }
     case TabParamsEnum.INTEGRATIONS:
       return <IntegrationsPanel instagram={await instagramStatus()} />;
     case TabParamsEnum.BACKUP:
