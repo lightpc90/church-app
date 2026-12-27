@@ -13,7 +13,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
     <WorkersShell>
       <h1 className="mb-6 font-display text-4xl font-medium text-ink">Welcome back</h1>
       {fromQr && <p className="-mt-3 mb-6 text-stone">Sign in, and you&apos;ll go straight to Sunday check-in.</p>}
-      <SignIn fallback={<SignInSkeleton />} routing="hash" forceRedirectUrl={redirectTo} signUpUrl="/workers/create-account" />
+      {/* Google also creates an account here for someone new: they go to the form, not to `redirectTo`. */}
+      <SignIn
+        fallback={<SignInSkeleton />}
+        routing="hash"
+        forceRedirectUrl={redirectTo}
+        signUpForceRedirectUrl="/workers/register"
+        signUpUrl="/workers/create-account"
+      />
     </WorkersShell>
   );
 }

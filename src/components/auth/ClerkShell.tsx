@@ -8,6 +8,9 @@ import { ClerkProvider } from "@clerk/nextjs";
 export default function ClerkShell({ children }: { children: React.ReactNode }) {
   return (
     <ClerkProvider
+      // New accounts always go on to the workers' form. Without this Clerk sends them to the home page
+      // when the account is created from a sign-in page (Google, with an address we haven't seen before).
+      signUpForceRedirectUrl="/workers/register"
       appearance={{
         variables: {
           colorPrimary: "#0f1633",

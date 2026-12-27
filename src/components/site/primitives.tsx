@@ -101,7 +101,15 @@ export function ButtonLink({
   className,
   ...props
 }: ComponentProps<typeof Link> & ButtonVariantProps) {
-  return <Link className={cn(buttonVariants({ variant, size }), className)} {...props} />;
+  // Links that leave the site open in a new tab.
+  const outside = typeof props.href === "string" && /^https?:\/\//.test(props.href);
+  return (
+    <Link
+      className={cn(buttonVariants({ variant, size }), className)}
+      {...(outside && { target: "_blank", rel: "noopener noreferrer" })}
+      {...props}
+    />
+  );
 }
 
 export function Button({
